@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer components {
+  .seg { @apply flex-1 min-h-[48px] px-2 flex items-center justify-center gap-1.5 text-[15px] text-paper/75 rounded-xl whitespace-nowrap transition-colors hover:bg-paper/10; }
+  .seg svg { @apply shrink-0 opacity-60; }
+  .seg[aria-pressed="true"] { @apply bg-lamp text-night font-bold; box-shadow: 0 0 22px rgba(255,160,70,.5); }
+  .seg[aria-pressed="true"] svg { @apply opacity-100; }
+  .chip { @apply min-h-[44px] px-3 rounded-xl text-[15px] text-paper/80 whitespace-nowrap transition-colors hover:bg-paper/10; }
+  .chip[aria-pressed="true"] { @apply bg-torii text-white font-bold; }
+  .ico { @apply grid place-items-center w-11 h-11 rounded-xl text-paper hover:bg-paper/10 transition-colors shrink-0; }
+  .lab { @apply text-[13px] text-paper/85 whitespace-nowrap; }
+  button:focus-visible, input:focus-visible { @apply outline outline-[3px] outline-offset-2 outline-lamp; }
+}
+@media (min-width: 1024px) { .duo { display: flex; flex-direction: column; } .duo label { height: 36px; } }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; width: 100%; min-width: 0; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--c) var(--p), rgba(255,243,220,.22) var(--p)); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--c) var(--p), rgba(255,243,220,.22) var(--p)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: #fffbe8; box-shadow: 0 0 12px 3px var(--c); }
+input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: #fffbe8; box-shadow: 0 0 12px 3px var(--c); }
+#panel.folded .body { display: none; }
+#panel.folded { width: auto; }
+#fold svg { transition: transform .3s; }
+#panel.folded #fold svg { transform: rotate(180deg); }
+#snd[aria-pressed=true] .off, #snd[aria-pressed=false] .on { display: none; }
+h1, .brush { font-family: "Ma Shan Zheng", "STXingkai", "KaiTi", "Kaiti SC", serif; }
+h1 { text-shadow: 0 2px 4px rgba(6,10,36,.6), 0 0 26px rgba(255,150,60,.35); }
+.sub { text-shadow: 0 1px 4px rgba(6,10,36,.9); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

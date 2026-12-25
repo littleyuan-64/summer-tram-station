@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "css": "tailwindcss -i css/input.css -o css/tailwind.css --minify",
+    "css:shrine": "tailwindcss -c shrine-festival/tailwind.config.js -i shrine-festival/css/input.css -o shrine-festival/css/tailwind.css --minify",
     "start": "npx serve ."
   },
   "keywords": [],
