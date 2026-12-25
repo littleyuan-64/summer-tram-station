@@ -1,7 +1,7 @@
 // 车站：站台、候车亭、长椅、贩卖机、站牌、电线杆、路灯、自行车、猫、风铃
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { U, Batch, toon, rr, pick, canvasTex, textTex, JP, panel, glow, mat4, clamp, noise2 } from './core.js';
+import { U, shaderMat, Batch, toon, rr, pick, canvasTex, textTex, JP, panel, glow, mat4, clamp, noise2 } from './core.js';
 import { groundY, trackZ, trackY, track } from './island.js';
 
 export const PY = 2.05; // 站台面高度
@@ -117,7 +117,7 @@ export function buildStation(scene, lamps) {
   let ps = 0; for (let k = -13.5; k <= 13.5; k++) { const s = k * 22 + (k === -.5 ? -5.5 : 0); track.at(s, P); track.at(s + .5, Q); Q.sub(P).setY(0).normalize(); const o = 2.35, nx = -Q.z * o, nz = Q.x * o, px = P.x + nx, pz = P.z + nz; pb.cyl(.085, .12, 7.4, px, P.y + 2.7, pz, '#8c7f74', 8); pb.rod([px, P.y + CW + .75, pz], [P.x - nx * .12, P.y + CW + .62, P.z - nz * .12], .035, '#8c7f74', 6); pb.rod([px, P.y + CW + 1.25, pz], [P.x, P.y + CW + .65, P.z], .02, '#8c7f74', 5); pb.cyl(.045, .045, .2, P.x + nx * .3, P.y + CW + .68, P.z + nz * .3, '#f4f1ea', 8); const c = [P.x, P.y + CW, P.z], u = [P.x, P.y + CW + .6, P.z]; seg.push(Object.assign(new THREE.Vector3(...u), { w: 0 }), Object.assign(new THREE.Vector3(...c), { w: 0 }));
     if (prev) { let p = null, l = null; for (let i = 0; i <= 8; i++) { const t = i / 8; track.at(ps + (s - ps) * t, Q); const a = Object.assign(new THREE.Vector3(Q.x, Q.y + CW, Q.z), { w: 0 }), b2 = Object.assign(new THREE.Vector3(Q.x, Q.y + CW + .6 - 4 * t * (1 - t) * .42, Q.z), { w: t * (1 - t) * .5 }); if (p) { seg.push(p, a, l, b2); if (i % 2 === 0) seg.push(a, b2); } p = a; l = b2; } } prev = c; ps = s; }
   G.add(pb.build({ receive: false }));
-  { const g = new THREE.BufferGeometry().setFromPoints(seg); g.setAttribute('w', new THREE.Float32BufferAttribute(seg.map(q => q.w), 1)); const m = new THREE.LineSegments(g, new THREE.ShaderMaterial({ transparent: true, uniforms: U, vertexShader: `attribute float w;uniform float uT,uWind;varying float vD;void main(){vec3 p=position;float s=sin(uT*1.6+position.x*.05+position.z*.3);p.z+=s*w*.28*uWind;p.y+=cos(uT*2.3+position.x*.07+position.z)*w*.09*uWind;vec4 v=modelViewMatrix*vec4(p,1.);vD=length(v.xyz);gl_Position=projectionMatrix*v;}`, fragmentShader: `uniform vec3 uInk,uFogC;varying float vD;void main(){gl_FragColor=vec4(uInk*.9,.8*(1.-smoothstep(40.,260.,vD)));}` })); m.frustumCulled = false; G.add(m); }
+  { const g = new THREE.BufferGeometry().setFromPoints(seg); g.setAttribute('w', new THREE.Float32BufferAttribute(seg.map(q => q.w), 1)); const m = new THREE.LineSegments(g, shaderMat({ transparent: true, uniforms: U, vertexShader: `attribute float w;uniform float uT,uWind;varying float vD;void main(){vec3 p=position;float s=sin(uT*1.6+position.x*.05+position.z*.3);p.z+=s*w*.28*uWind;p.y+=cos(uT*2.3+position.x*.07+position.z)*w*.09*uWind;vec4 v=modelViewMatrix*vec4(p,1.);vD=length(v.xyz);gl_Position=projectionMatrix*v;}`, fragmentShader: `uniform vec3 uInk,uFogC;varying float vD;void main(){gl_FragColor=vec4(uInk*.9,.8*(1.-ss(40.,260.,vD)));}` })); m.frustumCulled = false; G.add(m); }
 
   return { update(t, wt, wind) {
     for (const s of sway) { s.g.rotation.x = (Math.sin(wt * s.sp + s.ph) * .7 + Math.sin(wt * s.sp * 1.7 + s.ph * 2) * .3) * s.amp * wind; s.g.rotation.z = Math.sin(wt * s.sp * .8 + s.ph) * s.amp * .5 * wind; const q = s.g.userData.strip; if (q) { q.rotation.x = Math.sin(wt * 3.4 + s.ph) * .5 * wind; q.rotation.y = Math.sin(wt * 1.2 + s.ph) * 1.1 * wind; } }

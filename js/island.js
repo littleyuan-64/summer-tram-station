@@ -60,7 +60,7 @@ export function buildIsland(scene, low) {
   });
   const A = 220, B = 90, pos = [], uv = [], idx = [];
   for (let j = 0; j <= B; j++) for (let i = 0; i <= A; i++) { const a = i / A * Math.PI * 2, t = Math.pow(j / B, .72) * 1.13, r = t * R(a), x = Math.cos(a) * r, z = Math.sin(a) * r, y = groundY(x, z); const w = smooth(.95, 1.02, t) * (1 - beachK(a)) * (noise2(a * 14, y * .8) - .5) * 1.1; pos.push(x + Math.cos(a) * w, y, z + Math.sin(a) * w); uv.push(x / SP + .5, .5 - z / SP); if (j < B && i < A) { const p = j * (A + 1) + i, q = p + A + 1; idx.push(p, p + 1, q, q, p + 1, q + 1); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); for (let i = 0; i <= A; i++) g.attributes.normal.setXYZ(i, 0, 1, 0); // 圆心处三角形退化，法线长度会是 0
   const m = new THREE.Mesh(g, toon({ map: tex }, { ground: 1, rim: .05 })); m.receiveShadow = m.castShadow = true; scene.add(m);
 
   // 岸边礁石

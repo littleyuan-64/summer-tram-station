@@ -29,6 +29,24 @@ export const noise2 = (x, y) => {
   return (h2(i, j) * (1 - f) + h2(i + 1, j) * f) * (1 - g) + (h2(i, j + 1) * (1 - f) + h2(i + 1, j + 1) * f) * g;
 };
 
+// ---------- 数值安全：不同显卡驱动（尤其 Windows 的 ANGLE/D3D11）对未定义运算的结果不同 ----------
+// nz：零向量不产生 NaN；pw：底数不为负（MSAA 边缘会把 varying 外插出范围）；ss：允许反向边界、不除零
+// fin：按位判断 NaN/Inf，isnan() 与 x!=x 可能被 HLSL 编译器优化掉
+export const SAFE = /* glsl */`
+vec2 nz(vec2 v){return v*inversesqrt(max(dot(v,v),1e-12));}
+vec3 nz(vec3 v){return v*inversesqrt(max(dot(v,v),1e-12));}
+float pw(float b,float e){return pow(max(b,1e-6),e);}
+float ss(float a,float b,float x){float d=b-a;float t=clamp((x-a)/(abs(d)<1e-6?1e-6:d),0.,1.);return t*t*(3.-2.*t);}
+bool badf(float x){return (floatBitsToUint(x)&0x7f800000u)==0x7f800000u;}
+vec4 fin(vec4 c){return vec4(badf(c.r)?0.:clamp(c.r,0.,32.),badf(c.g)?0.:clamp(c.g,0.,32.),badf(c.b)?0.:clamp(c.b,0.,32.),badf(c.a)?0.:clamp(c.a,0.,1.));}
+`;
+/** 给自定义着色器注入安全函数，并在出口兜底 */
+export const safeShader = p => {
+  const f = p.fragmentShader, i = f.lastIndexOf('}');
+  return { ...p, vertexShader: SAFE + p.vertexShader, fragmentShader: SAFE + f.slice(0, i) + ' gl_FragColor=fin(gl_FragColor);}' };
+};
+export const shaderMat = p => new THREE.ShaderMaterial(safeShader(p));
+
 export const NOISE = /* glsl */`
 float hash1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
@@ -59,7 +77,7 @@ function patch(mat, o, depth) {
     Object.assign(s.uniforms, U);
     let v = s.vertexShader;
     v = v.replace('#include <common>', `#include <common>
-uniform float uT,uWind; varying vec3 vWP; ${o.leaf ? 'attribute vec3 aN; attribute float aRot;' : ''} ${SWAY}`);
+uniform float uT,uWind; varying vec3 vWP; ${o.leaf ? 'attribute vec3 aN; attribute float aRot;' : ''} ${SAFE} ${SWAY}`);
     if (o.wind) v = v.replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_INSTANCING
 { vec3 ip=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float hh=max(position.y,0.);
@@ -82,19 +100,20 @@ vWP=(instanceMatrix*vec4(transformed,1.)).xyz;
 #endif`);
       let f = s.fragmentShader;
       f = f.replace('#include <common>', `#include <common>
-uniform float uWet,uNight; uniform vec3 uRim,uSunC; varying vec3 vWP; ${NOISE}`);
+uniform float uWet,uNight; uniform vec3 uRim,uSunC; varying vec3 vWP; ${SAFE} ${NOISE}`);
       f = f.replace('#include <color_fragment>', `#include <color_fragment>
 { float pn=vnoise(vWP*vec3(1.1,1.7,1.1))*.5+vnoise(vWP*vec3(4.,2.4,4.)+7.)*.32+vnoise(vWP*vec3(15.,5.,15.))*.18;
-  diffuseColor.rgb*=mix(vec3(.90,.93,1.0),vec3(1.09,1.06,1.0),smoothstep(.28,.72,pn));
-  ${o.ground ? `float up=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz).y;
+  diffuseColor.rgb*=mix(vec3(.90,.93,1.0),vec3(1.09,1.06,1.0),ss(.28,.72,pn));
+  ${o.ground ? `float up=nz((vec4(nz(vNormal),0.)*viewMatrix).xyz).y;
   float st=vnoise(vec3(vWP.x*.5,vWP.y*3.2,vWP.z*.5));
   vec3 rock=mix(vec3(.40,.31,.27),vec3(.66,.55,.45),step(.5,st)*.6+st*.4);
-  diffuseColor.rgb=mix(rock,diffuseColor.rgb,smoothstep(.60,.76,up+(pn-.5)*.2));
-  diffuseColor.rgb*=mix(vec3(.45,.68,.72),vec3(1.),smoothstep(-.5,.22,vWP.y));` : ''}
+  diffuseColor.rgb=mix(rock,diffuseColor.rgb,ss(.60,.76,up+(pn-.5)*.2));
+  diffuseColor.rgb*=mix(vec3(.45,.68,.72),vec3(1.),ss(-.5,.22,vWP.y));` : ''}
   diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.86,.93),uWet*${o.ground ? '.95' : '.45'}); }`);
       if (o.wind || o.soft) f = f.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); // 薄片两面同亮，模拟透光
-      f = f.replace('#include <opaque_fragment>', `${o.trans ? `outgoingLight+=diffuseColor.rgb*mix(uSunC,vec3(1.,.95,.8),.65)*uNight*${o.trans.toFixed(3)};` : ''}{ float rm=1.-max(dot(normalize(vViewPosition),normal),0.); outgoingLight+=uRim*smoothstep(.55,1.,rm)*${(o.rim ?? .22).toFixed(3)}*(.4+diffuseColor.rgb); }
-#include <opaque_fragment>`);
+      f = f.replace('#include <opaque_fragment>', `${o.trans ? `outgoingLight+=diffuseColor.rgb*mix(uSunC,vec3(1.,.95,.8),.65)*uNight*${o.trans.toFixed(3)};` : ''}{ float rm=1.-max(dot(nz(vViewPosition),normal),0.); outgoingLight+=uRim*ss(.55,1.,rm)*${(o.rim ?? .22).toFixed(3)}*(.4+diffuseColor.rgb); }
+#include <opaque_fragment>
+gl_FragColor=fin(gl_FragColor);`);
       s.fragmentShader = f;
     }
     s.vertexShader = v;
@@ -107,11 +126,11 @@ export const depthMat = (p, o) => patch(new THREE.MeshDepthMaterial({ depthPacki
 export const solid = toon({ vertexColors: true });
 
 // ---------- 反向外壳描边 ----------
-export const ink = new THREE.ShaderMaterial({
+export const ink = shaderMat({
   side: THREE.BackSide, uniforms: { uInk: U.uInk, uFogC: U.uFogC, uFogR: U.uFogR },
   vertexShader: `attribute vec3 aO; varying float vD; void main(){vec4 m=modelViewMatrix*vec4(position,1.);vD=length(m.xyz);
-   m.xyz+=normalize(normalMatrix*aO)*clamp(vD*.00105,.0016,.055); gl_Position=projectionMatrix*m;}`,
-  fragmentShader: `uniform vec3 uInk,uFogC;uniform vec2 uFogR;varying float vD;void main(){gl_FragColor=vec4(mix(uInk,uFogC,smoothstep(uFogR.x*.6,uFogR.y,vD)),1.);}`,
+   m.xyz+=nz(normalMatrix*aO)*clamp(vD*.00105,.0016,.055); gl_Position=projectionMatrix*m;}`,
+  fragmentShader: `uniform vec3 uInk,uFogC;uniform vec2 uFogR;varying float vD;void main(){gl_FragColor=vec4(mix(uInk,uFogC,ss(uFogR.x*.6,uFogR.y,vD)),1.);}`,
 });
 
 function hullNormals(g) {

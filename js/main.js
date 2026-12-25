@@ -6,7 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { U, glows, textTex, JP, clamp } from './core.js';
+import { U, SAFE, safeShader, glows, textTex, JP, clamp } from './core.js';
 import { S, buildSky, buildSea, buildFar } from './sky.js';
 import { buildIsland, buildTrack, buildPlants, heightTexture, RANGE } from './island.js';
 import { buildStation, PY } from './station.js';
@@ -28,6 +28,18 @@ const MODES = {
 const copy = m => Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v?.clone ? v.clone() : v]));
 const env = copy(MODES.noon);
 
+/** 实测显卡能否渲染半浮点缓冲及其 MSAA，不行就逐级降级（Bloom 只在半浮点可用时开启） */
+function pickBuffer(renderer, want) {
+  const gl = renderer.getContext(), ok = (fmt, n) => {
+    while (gl.getError() !== gl.NO_ERROR && !gl.isContextLost()); const fb = gl.createFramebuffer(), rb = gl.createRenderbuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+    if (n) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, fmt, 8, 8); else gl.renderbufferStorage(gl.RENDERBUFFER, fmt, 8, 8); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+    const r = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE && gl.getError() === gl.NO_ERROR; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindRenderbuffer(gl.RENDERBUFFER, null); gl.deleteFramebuffer(fb); gl.deleteRenderbuffer(rb); return r;
+  };
+  const samples = fmt => Math.min(want, Math.max(0, ...(gl.getInternalformatParameter(gl.RENDERBUFFER, fmt, gl.SAMPLES) || [])));
+  const half = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) && ok(gl.RGBA16F, 0), fmt = half ? gl.RGBA16F : gl.RGBA8, n = samples(fmt), out = { type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: n && ok(fmt, n) ? n : 0 };
+  renderer.resetState(); return out;
+}
+
 async function boot(saved) {
   let renderer; try { renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); } catch (e) { $('ltxt').textContent = '这个浏览器没有开启 WebGL，无法显示 3D 场景。'; return; }
   let dpr = Math.min(devicePixelRatio || 1, low ? 1.5 : 2); renderer.setPixelRatio(dpr); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.NoToneMapping;
@@ -47,8 +59,16 @@ async function boot(saved) {
   const lights = [pl(-5.9, PY + 2.1, .1, '#ffbe73', 8, 11), pl(7.6, PY + 3.5, -.3, '#ffc27a', 26, 14), pl(-1.35, PY + 1.3, .3, '#cfe4ff', 3.5, 7), pl(0, 2.2, 0, '#ffcb86', 26, 13, tram.group), pl(7.4, 1.2, 0, '#ffdca0', 22, 15, tram.group)];
 
   // ---------- 后期 ----------
-  const comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: low ? 2 : 4 })); comp.addPass(new RenderPass(scene, camera)); const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .75, .93); comp.addPass(bloom); comp.addPass(new OutputPass());
-  const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, tint: { value: new THREE.Color() }, warm: { value: 0 }, t: { value: 0 } }, vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: `varying vec2 v;uniform sampler2D tDiffuse;uniform vec3 tint;uniform float warm,t;void main(){vec3 c=texture2D(tDiffuse,v).rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.1);c+=vec3(.05,.018,-.02)*warm*smoothstep(.35,1.,l)*(1.-l*.5);c+=vec3(.012,.012,.045)*(1.-smoothstep(0.,.5,l));vec2 p=v-.5;c*=1.-dot(p,p)*.34;c*=mix(vec3(1.),tint,.8);c+=(fract(sin(dot(v*917.+t,vec2(12.9898,78.233)))*43758.5)-.5)*.012;gl_FragColor=vec4(c,1.);}` }); grade.uniforms.tint.value = env.tint; comp.addPass(grade);
+  const buf = pickBuffer(renderer, low ? 2 : 4);
+  const comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, buf)); comp.addPass(new RenderPass(scene, camera));
+  // Bloom 会把单个坏像素逐级放大成黑块，所以先净化：坏像素取周围正常像素的平均值
+  comp.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: `varying vec2 v;uniform sampler2D tDiffuse;${SAFE}
+    bool bad(vec4 c){return badf(c.r)||badf(c.g)||badf(c.b)||badf(c.a);}
+    void main(){ivec2 p=ivec2(gl_FragCoord.xy),m=textureSize(tDiffuse,0)-1;vec4 c=texelFetch(tDiffuse,min(p,m),0);
+     if(bad(c)){vec3 s=vec3(0.);float n=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 q=texelFetch(tDiffuse,clamp(p+ivec2(x,y),ivec2(0),m),0);if(!bad(q)){s+=q.rgb;n+=1.;}}c=vec4(s/max(n,1.),1.);}
+     gl_FragColor=vec4(fin(c).rgb,1.);}` }));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .3, .75, .93); bloom.enabled = buf.type === THREE.HalfFloatType; comp.addPass(bloom); comp.addPass(new OutputPass());
+  const grade = new ShaderPass(safeShader({ uniforms: { tDiffuse: { value: null }, tint: { value: new THREE.Color() }, warm: { value: 0 }, t: { value: 0 } }, vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: `varying vec2 v;uniform sampler2D tDiffuse;uniform vec3 tint;uniform float warm,t;void main(){vec3 c=texture2D(tDiffuse,v).rgb;float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.1);c+=vec3(.05,.018,-.02)*warm*ss(.35,1.,l)*(1.-l*.5);c+=vec3(.012,.012,.045)*(1.-ss(0.,.5,l));vec2 p=v-.5;c*=1.-dot(p,p)*.34;c*=mix(vec3(1.),tint,.8);c+=(fract(sin(dot(v*917.+t,vec2(12.9898,78.233)))*43758.5)-.5)*.012;gl_FragColor=vec4(c,1.);}` })); grade.uniforms.tint.value = env.tint; comp.addPass(grade);
 
   const applyEnv = () => {
     const d = env.sun.clone().normalize(); sun.position.copy(d).multiplyScalar(62); sun.color.copy(env.sunC); sun.intensity = env.sunI; hemi.color.copy(env.hs); hemi.groundColor.copy(env.hg); hemi.intensity = env.hI; U.uSun.value.copy(d); U.uSunC.value.copy(env.sunC);
