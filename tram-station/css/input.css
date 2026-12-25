@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer components {
+  .seg { @apply relative flex-1 min-h-[44px] px-1 pt-[18px] text-[15px] leading-none text-ink/70 transition-colors rounded-lg; }
+  .seg[aria-pressed="true"] { @apply text-ink font-bold; }
+  .chip { @apply min-h-[44px] px-2.5 rounded-lg text-[15px] text-ink/80 whitespace-nowrap transition-colors hover:bg-sunny/25; }
+  .chip[aria-pressed="true"] { @apply bg-sunny text-ink font-bold; }
+  .ico { @apply grid place-items-center w-11 h-11 rounded-lg text-ink hover:bg-sunny/25 transition-colors shrink-0; }
+  .lab { @apply text-[13px] text-ink/75; }
+  button:focus-visible, input:focus-visible { @apply outline outline-[3px] outline-offset-2 outline-tram; }
+}
+#wind { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; width: 100%; cursor: pointer; }
+#wind::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f6b52b var(--p), #dfe6e4 var(--p)); }
+#wind::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f6b52b var(--p), #dfe6e4 var(--p)); }
+#wind::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 5px solid #e0523c; }
+#wind::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 5px solid #e0523c; }
+#panel.folded .body { display: none; }
+#panel.folded { width: auto; }
+#fold svg { transition: transform .3s; }
+#panel.folded #fold svg { transform: rotate(180deg); }
+h1 { font-family: "ZCOOL XiaoWei", "Songti SC", "STSong", "Noto Serif SC", serif; text-shadow: 0 1px 2px rgba(20,60,110,.45), 0 2px 22px rgba(20,60,110,.45); }
+.sub { text-shadow: 0 1px 3px rgba(20,60,110,.65), 0 0 14px rgba(20,60,110,.4); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+#panel.folded > div:last-child { flex-direction: row; }

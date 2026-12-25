@@ -1,10 +1,10 @@
-# 日漫风 3D 微缩场景
+# 口袋里的夏天：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有三个场景，页面左上角的按钮可以互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有三个场景，从主页（根目录）点图片进入，场景左上角可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
-| 夏日电车与向日葵车站 (Summer Tram Station) | 根目录 | `/` |
+| 夏日电车与向日葵车站 (Summer Tram Station) | `tram-station/` | `/tram-station/` |
 | 夏夜祭典与萤火虫神社 (Summer Shrine Festival) | `shrine-festival/` | `/shrine-festival/` |
 | 雨后放晴的日式杂货铺与路口 (After the Rain: Corner Shop) | `corner-shop/` | `/corner-shop/` |
 
@@ -15,15 +15,21 @@ npm install
 npm start
 ```
 
-然后打开终端里显示的本地地址，其余场景在地址后加上表里的路径。Three.js 与 GSAP 从 jsDelivr 加载，需要联网。
+然后打开终端里显示的本地地址，就是主页。Three.js 与 GSAP 从 jsDelivr 加载，需要联网。
 
-修改 `index.html` 里的 Tailwind 类名或 `css/input.css` 后，重新生成样式：
+修改 `index.html` 里的 Tailwind 类名或 `css/input.css` 后，重新生成样式（`npm run css` 一次生成全部）：
 
 ```bash
-npm run css          # 电车场景
+npm run css:home     # 主页
+npm run css:tram     # 电车场景
 npm run css:shrine   # 神社场景
 npm run css:shop     # 杂货铺场景
 ```
+
+## 主页
+
+- `index.html`、`css/`：主页
+- `shots/`：三个场景的截图
 
 ## 夏日电车与向日葵车站
 

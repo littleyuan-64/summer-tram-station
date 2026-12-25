@@ -1,25 +1,24 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+h1, h2 { font-family: "ZCOOL KuaiLe", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif; text-wrap: balance; }
 @layer components {
-  .seg { @apply relative flex-1 min-h-[44px] px-1 pt-[18px] text-[15px] leading-none text-ink/70 transition-colors rounded-lg; }
-  .seg[aria-pressed="true"] { @apply text-ink font-bold; }
-  .chip { @apply min-h-[44px] px-2.5 rounded-lg text-[15px] text-ink/80 whitespace-nowrap transition-colors hover:bg-sunny/25; }
-  .chip[aria-pressed="true"] { @apply bg-sunny text-ink font-bold; }
-  .ico { @apply grid place-items-center w-11 h-11 rounded-lg text-ink hover:bg-sunny/25 transition-colors shrink-0; }
-  .lab { @apply text-[13px] text-ink/75; }
-  button:focus-visible, input:focus-visible { @apply outline outline-[3px] outline-offset-2 outline-tram; }
+  .card { @apply flex flex-col text-ink no-underline min-w-0 rounded-2xl; }
+  .card:focus-visible { @apply outline outline-[3px] outline-offset-4 outline-ink; }
+  .pic { @apply block relative overflow-hidden rounded-2xl aspect-[4/3]; }
+  .pic img { @apply absolute inset-0 w-full h-full object-cover; }
+  .cap { @apply block pt-4; }
+  .cap h2 { @apply m-0 font-normal text-[25px] leading-[1.25]; }
+  .cap p { @apply m-0 mt-2 text-[15px] leading-[1.7] max-w-[27em]; text-wrap: pretty; }
+  .go { @apply inline-block align-[-5px] ml-2; transition: transform .3s; }
 }
-#wind { -webkit-appearance: none; appearance: none; height: 44px; background: transparent; width: 100%; cursor: pointer; }
-#wind::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f6b52b var(--p), #dfe6e4 var(--p)); }
-#wind::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #f6b52b var(--p), #dfe6e4 var(--p)); }
-#wind::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; border: 5px solid #e0523c; }
-#wind::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 5px solid #e0523c; }
-#panel.folded .body { display: none; }
-#panel.folded { width: auto; }
-#fold svg { transition: transform .3s; }
-#panel.folded #fold svg { transform: rotate(180deg); }
-h1 { font-family: "ZCOOL XiaoWei", "Songti SC", "STSong", "Noto Serif SC", serif; text-shadow: 0 1px 2px rgba(20,60,110,.45), 0 2px 22px rgba(20,60,110,.45); }
-.sub { text-shadow: 0 1px 3px rgba(20,60,110,.65), 0 0 14px rgba(20,60,110,.4); }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-#panel.folded > div:last-child { flex-direction: row; }
+/* 桌面：三张竖幅并排，指到哪张哪张展开；文字宽度按收窄后的卡片固定，不会重排或相撞 */
+@media (min-width: 1024px) {
+  .card { flex: 1 1 0; transition: flex-grow .6s cubic-bezier(.22, .8, .25, 1); }
+  .pic { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+  .cap { width: calc((100vw - 104px) / 3.55 - 16px); height: 168px; }
+  main:has(.card:hover) .card:hover, main:not(:has(.card:hover)) .card:focus-visible { flex-grow: 1.55; }
+}
+@media (min-width: 1360px) { .cap { height: 138px; } }
+@media (hover: hover) { .card:hover .go { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .card, .go { transition: none !important; } }

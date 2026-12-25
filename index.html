@@ -1,53 +1,32 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="h-full">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>夏日电车与向日葵车站</title>
-<meta name="claude:search" content="夏日电车与向日葵车站：可以自由旋转缩放的 3D 日漫风海边小站。一辆复古电车定时进站、停靠再驶向海平线，可切换午后、黄昏、雨后三种天气，调节风速、鸣笛叫车、切换特写镜头。An interactive anime-style 3D diorama of a seaside tram station with sunflowers, cumulus clouds and toon shading, made with Three.js.">
+<title>口袋里的夏天</title>
+<meta name="description" content="三座可以转着看的 3D 微缩小岛：午后的海边车站、雨后的杂货铺、入夜的神社祭典。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/tailwind.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js"}}</script>
 </head>
-<body class="h-full m-0 overflow-hidden bg-[#8fd0f0] text-ink font-sans font-medium">
-<canvas id="gl" class="fixed inset-0 w-full h-full block touch-none cursor-grab active:cursor-grabbing" aria-label="海边车站的 3D 场景，拖动旋转，滚轮缩放"></canvas>
-<div id="veil" class="fixed inset-0 bg-white opacity-0 pointer-events-none"></div>
-
-<header class="fixed left-4 top-4 sm:left-8 sm:top-7 pointer-events-none text-white">
-  <h1 class="text-[32px] sm:text-[46px] leading-[1.12] font-normal m-0">夏日电车与<br class="sm:hidden">向日葵车站</h1>
-  <p class="sub mt-1.5 text-[15px] sm:text-base">Summer Tram Station</p>
-  <nav class="mt-3 flex flex-wrap gap-2 max-w-[330px] sm:max-w-none" aria-label="其他场景">
-    <a href="shrine-festival/" class="pointer-events-auto inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl text-[15px] no-underline transition-colors text-white bg-[#101a42]/80 hover:bg-[#101a42] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white">去夏夜神社<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
-    <a href="corner-shop/" class="pointer-events-auto inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl text-[15px] no-underline transition-colors text-white bg-[#101a42]/80 hover:bg-[#101a42] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-white">去雨后杂货铺<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></a>
-  </nav>
+<body class="m-0 bg-air text-ink font-sans font-medium lg:h-screen lg:min-h-[640px] flex flex-col">
+<header class="px-5 sm:px-8 lg:px-10 pt-7 lg:pt-8 pb-6 lg:flex lg:items-end lg:justify-between lg:gap-12">
+  <h1 class="m-0 font-normal text-[clamp(50px,7.200vw,104px)] leading-none">口袋里的夏天</h1>
+  <p class="m-0 mt-4 lg:mt-0 max-w-[25em] text-[17px] leading-[1.75] lg:pb-1">从午后的海边，到雨停的街角，再到亮灯的神社。三座小岛都能拿在手里转着看，点一张图就能进去。</p>
 </header>
-<p id="hint" class="sub fixed right-4 sm:right-8 top-8 text-white text-[14px] pointer-events-none transition-opacity duration-700 hidden md:block">拖动旋转，滚轮缩放</p>
-
-<section id="panel" aria-label="场景控制" class="fixed left-1/2 -translate-x-1/2 bottom-3 sm:bottom-5 w-[calc(100%-24px)] max-w-[1120px] rounded-2xl bg-board/95 shadow-[0_10px_34px_rgba(25,60,100,.28)] flex items-end lg:items-center gap-2 px-3 py-2 sm:px-4">
-  <div class="body grid flex-1 min-w-0 grid-cols-2 lg:grid-cols-[250px_160px_auto_minmax(0,1fr)] gap-x-3 gap-y-1 items-center">
-    <div class="relative col-span-2 sm:col-span-1" role="group" aria-label="时间切换">
-      <div class="absolute left-[16.667%] right-[16.667%] top-[9px] h-[5px] rounded bg-sunny"></div>
-      <span class="absolute left-[16.667%] top-[6px] w-[11px] h-[11px] -translate-x-1/2 rounded-full bg-board border-[3px] border-sunny"></span><span class="absolute left-1/2 top-[6px] w-[11px] h-[11px] -translate-x-1/2 rounded-full bg-board border-[3px] border-sunny"></span><span class="absolute left-[83.333%] top-[6px] w-[11px] h-[11px] -translate-x-1/2 rounded-full bg-board border-[3px] border-sunny"></span>
-      <svg id="dot" class="absolute top-0 -translate-x-1/2 z-10 pointer-events-none" style="left:16.667%" width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><path d="M13 3l4-3 4 3" fill="none" stroke="#2d3a44" stroke-width="1.5"/><rect x="2" y="3" width="30" height="15" rx="4" fill="#fff2d2" stroke="#2d3a44" stroke-width="1.5"/><path d="M2.8 11h28.4v3a3.4 3.4 0 0 1-3.4 3.4H6.2A3.4 3.4 0 0 1 2.8 14z" fill="#e0523c"/><path d="M6 6h6v4H6zM14 6h6v4h-6zM22 6h6v4h-6z" fill="#7cc4de"/><circle cx="9" cy="19" r="2.2" fill="#2d3a44"/><circle cx="25" cy="19" r="2.2" fill="#2d3a44"/></svg>
-      <div class="flex"><button class="seg" data-mode="noon" aria-pressed="true">夏日午后</button><button class="seg" data-mode="dusk" aria-pressed="false">傍晚黄昏</button><button class="seg" data-mode="rain" aria-pressed="false">治愈雨后</button></div>
-    </div>
-    <label class="flex items-center gap-2.5 min-w-0"><span class="lab shrink-0">风速</span><input id="wind" type="range" min="0" max="3" step="0.05" value="1" aria-label="微风风速"><output id="windv" class="lab shrink-0 w-[2.1em]" for="wind">和风</output></label>
-    <button id="call" class="min-h-[44px] px-4 rounded-xl bg-tram text-white text-center lg:text-left leading-tight hover:bg-[#c94430] transition-colors block sm:flex lg:block items-center justify-center gap-2"><span class="block text-[15px] font-bold">电车进站</span><span id="stat" class="block text-[13px] lg:min-w-[7em]" aria-live="off">停靠中</span></button>
-    <div class="col-span-2 sm:col-span-1 lg:col-span-1 flex gap-0.5 overflow-x-auto" role="group" aria-label="视角探索">
-      <button class="chip lg:ml-auto" data-view="all" aria-pressed="true">全景</button><button class="chip" data-view="ride" aria-pressed="false">电车窗外</button><button class="chip" data-view="bench" aria-pressed="false">候车长椅</button><button class="chip" data-view="sun" aria-pressed="false">向日葵花海</button><button class="chip" data-view="tree" aria-pressed="false">树下单车</button>
-    </div>
-  </div>
-  <div class="flex flex-col lg:flex-row">
-    <button id="snd" class="ico" aria-pressed="true" aria-label="关闭声音"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
-    <button id="fold" class="ico" aria-expanded="true" aria-label="收起面板"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>
-  </div>
-</section>
-<style>#snd[aria-pressed=true] .off,#snd[aria-pressed=false] .on{display:none}</style>
-
-<div id="load" class="fixed inset-0 z-20 bg-[#5bb6ee] text-white grid place-items-center">
-  <div class="w-[min(320px,80vw)] text-center"><p class="text-[32px] m-0" style="font-family:'ZCOOL XiaoWei','Songti SC',serif">下一站，向日葵海岸</p><div class="mt-5 h-[6px] rounded bg-white/35 overflow-hidden"><div id="bar" class="h-full w-0 bg-sunny rounded transition-[width] duration-300"></div></div><p id="ltxt" class="mt-3 text-[15px]" role="status">正在打开车站</p></div>
-</div>
-<script type="module" src="js/main.js"></script>
+<main class="flex-1 min-h-0 flex flex-col lg:flex-row gap-8 lg:gap-3 px-5 sm:px-8 lg:px-10 pb-10 lg:pb-7">
+    <a href="tram-station/" class="card">
+      <span class="pic"><img src="shots/tram-station.webp" width="1600" height="1200" alt="午后海边的红白电车、小站台和一大片向日葵" style="object-position:46% 50%"></span>
+      <div class="cap"><h2>夏日电车与向日葵车站<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>红白电车沿着海边进站，向日葵开满铁轨旁。可以叫车，也可以坐进车里看窗外。</p></div>
+    </a>
+    <a href="corner-shop/" class="card">
+      <span class="pic"><img src="shots/corner-shop.webp" width="1600" height="1200" alt="雨后街角的瓦顶杂货铺，身后有彩虹，路面映着倒影" style="object-position:52% 50%"></span>
+      <div class="cap"><h2>雨后放晴的日式杂货铺与路口<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>雨刚停，彩虹挂在瓦顶后面。去拧一颗扭蛋，或者摸摸长椅上的猫。</p></div>
+    </a>
+    <a href="shrine-festival/" class="card">
+      <span class="pic"><img src="shots/shrine-festival.webp" width="1600" height="1200" alt="月光下亮着灯笼的神社、鸟居和祭典摊位" style="object-position:56% 50%"></span>
+      <div class="cap"><h2>夏夜祭典与萤火虫神社<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>石阶上的灯笼一盏盏亮起来，萤火虫飞过木桥。点燃烟花，等天亮。</p></div>
+    </a>
+</main>
 </body>
 </html>
