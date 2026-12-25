@@ -12,13 +12,16 @@ h1, h2 { font-family: "ZCOOL KuaiLe", "Yuanti SC", "YouYuan", "PingFang SC", "Mi
   .cap p { @apply m-0 mt-2 text-[15px] leading-[1.7] max-w-[27em]; text-wrap: pretty; }
   .go { @apply inline-block align-[-5px] ml-2; transition: transform .3s; }
 }
-/* 桌面：四张竖幅并排，指到哪张哪张展开；文字宽度按收窄后的卡片固定，不会重排或相撞 */
+/* 桌面：五张竖幅并排，指到哪张哪张展开；文字宽度按收窄后的卡片固定，不会重排或相撞 */
 @media (min-width: 1280px) {
   .card { flex: 1 1 0; transition: flex-grow .6s cubic-bezier(.22, .8, .25, 1); }
   .pic { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
-  .cap { width: calc((100vw - 116px) / 4.55 - 14px); height: 178px; }
-  main:has(.card:hover) .card:hover, main:not(:has(.card:hover)) .card:focus-visible { flex-grow: 1.55; }
+  .cap { width: calc((100vw - 128px) / 5.5 - 14px); height: 190px; }
+  .cap h2 { font-size: 22px; } .go { width: 22px; height: 22px; }
+  main:has(.card:hover) .card:hover, main:not(:has(.card:hover)) .card:focus-visible { flex-grow: 1.5; }
 }
-@media (min-width: 1680px) { .cap { height: 146px; } }
+@media (min-width: 1680px) { .cap { height: 170px; } .cap h2 { font-size: 25px; } }
+/* 两列排版时，第一张横跨整行 */
+@media (min-width: 640px) and (max-width: 1279.98px) { .wide .pic { aspect-ratio: 2 / 1; } }
 @media (hover: hover) { .card:hover .go { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .card, .go { transition: none !important; } }

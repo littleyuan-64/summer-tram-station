@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有四个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有五个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -8,6 +8,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有四个场景，从主页（�
 | 夏夜祭典与萤火虫神社 (Summer Shrine Festival) | `shrine-festival/` | `/shrine-festival/` |
 | 雨后放晴的日式杂货铺与路口 (After the Rain: Corner Shop) | `corner-shop/` | `/corner-shop/` |
 | 海风与冬日暖阳的沿海列车 (Winter Sea & Coastal Train) | `winter-coast/` | `/winter-coast/` |
+| 樱花飞舞的坡道与小镇书屋 (Cherry Blossom Slope & Bookstore) | `sakura-slope/` | `/sakura-slope/` |
 
 ## 运行
 
@@ -26,12 +27,13 @@ npm run css:tram     # 电车场景
 npm run css:shrine   # 神社场景
 npm run css:shop     # 杂货铺场景
 npm run css:coast    # 冬日海岸场景
+npm run css:sakura   # 樱花坡道场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：四个场景的截图
+- `shots/`：五个场景的截图
 
 ## 夏日电车与向日葵车站
 
@@ -84,3 +86,18 @@ npm run css:coast    # 冬日海岸场景
 - `js/audio.js`：合成海浪、警报、鸣笛与轨道声
 
 点击警报机、长椅、邮筒、摩托、路灯会有回应。快捷键：`T` 触发踏切警报，`1` 到 `4` 切换视角。
+
+## 樱花飞舞的坡道与小镇书屋
+
+- `js/main.js`：渲染、三种光影时间、相机、翻书、点击互动与面板
+- `js/core.js`：赛璐璐材质（含花瓣透光）、描边、着色器防 NaN 函数、灯光光晕
+- `js/path.js`：坡道曲线、浮岛轮廓、地面高度
+- `js/terrain.js`：坡道路面、石阶与扶手、青苔石墙、草地花丛
+- `js/trees.js`：樱花树、树荫下的光斑
+- `js/bookshop.js`、`js/books.js`：两层木造书屋、门口书架与五本小书
+- `js/props.js`：复古摩托、长椅、路灯、雪洞灯、转角镜、电线、野餐垫
+- `js/town.js`、`js/sky.js`：山下小镇、远山、天空与云
+- `js/fx.js`：落樱、光束、微光
+- `js/audio.js`：合成风声、鸟鸣、翻书与门铃声
+
+点击门口书架或小书可以翻开阅读；摩托、长椅、咖啡桌、猫、路灯等会有回应。快捷键：`B` 翻开下一本书，`1` 到 `5` 切换视角。
