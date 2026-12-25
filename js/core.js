@@ -1,0 +1,194 @@
+// 共享工具：赛璐璐材质、描边、几何批处理、噪声、画布贴图
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+// ---------- 全局 uniform（所有材质共用同一份引用） ----------
+export const U = {
+  uT: { value: 0 },            // 风的相位，速度由滑块控制
+  uR: { value: 0 },            // 真实时间
+  uWind: { value: 1 },         // 风的幅度
+  uWet: { value: 0 },
+  uNight: { value: 0 },
+  uRim: { value: new THREE.Color('#fff0c8') },
+  uFogC: { value: new THREE.Color('#cfeaf5') },
+  uFogR: { value: new THREE.Vector2(70, 430) },
+  uInk: { value: new THREE.Color('#4b3429') },
+  uSun: { value: new THREE.Vector3(-.6, .72, .3) },
+  uSunC: { value: new THREE.Color('#fff') },
+};
+
+let seed = 20240707;
+export const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export const rr = (a, b) => a + (b - a) * rnd();
+export const pick = a => a[Math.floor(rnd() * a.length)];
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const h2 = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+export const noise2 = (x, y) => {
+  const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g);
+  return (h2(i, j) * (1 - f) + h2(i + 1, j) * f) * (1 - g) + (h2(i, j + 1) * (1 - f) + h2(i + 1, j + 1) * f) * g;
+};
+
+export const NOISE = /* glsl */`
+float hash1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vnoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(hash1(i),hash1(i+vec3(1,0,0)),f.x),mix(hash1(i+vec3(0,1,0)),hash1(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(hash1(i+vec3(0,0,1)),hash1(i+vec3(1,0,1)),f.x),mix(hash1(i+vec3(0,1,1)),hash1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float n2(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+`;
+
+// ---------- 三段式日漫明暗色阶 ----------
+export const ramp = (() => {
+  const n = 128, d = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const x = i / (n - 1);
+    const v = .06 + .5 * smooth(.47, .52, x) + .3 * smooth(.62, .69, x) + .14 * smooth(.8, 1, x);
+    d.set([v * 255, v * 255, v * 255, 255], i * 4);
+  }
+  const t = new THREE.DataTexture(d, n, 1); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+})();
+
+const SWAY = /* glsl */`
+vec3 swayAt(vec3 w){float g=.6+.4*sin(uT*.7-w.x*.16-w.z*.07);
+ return vec3(sin(uT*1.9+w.x*.45+w.z*.3)*.5+.45*g, 0., cos(uT*1.5+w.x*.3-w.z*.4)*.32)*g*uWind;}
+`;
+function patch(mat, o, depth) {
+  mat.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U);
+    let v = s.vertexShader;
+    v = v.replace('#include <common>', `#include <common>
+uniform float uT,uWind; varying vec3 vWP; ${o.leaf ? 'attribute vec3 aN; attribute float aRot;' : ''} ${SWAY}`);
+    if (o.wind) v = v.replace('#include <begin_vertex>', `#include <begin_vertex>
+#ifdef USE_INSTANCING
+{ vec3 ip=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float hh=max(position.y,0.);
+  vec3 sw=swayAt(ip)*hh*hh*${o.wind.toFixed(3)}; sw.y=-dot(sw.xz,sw.xz)*.4;
+  transformed += (transpose(mat3(instanceMatrix))*sw)/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz); }
+#endif`);
+    if (o.leaf) {
+      v = v.replace('#include <beginnormal_vertex>', 'vec3 objectNormal=aN;');
+      v = v.replace('#include <project_vertex>', `
+vec4 c0=instanceMatrix*vec4(0.,0.,0.,1.); vec3 ws=swayAt(c0.xyz); c0.xyz+=ws*${o.leaf.toFixed(3)}*(.35+.65*clamp(c0.y*.1,0.,1.));
+vec4 mvPosition=modelViewMatrix*c0; float sc=length(instanceMatrix[0].xyz);
+float ra=aRot+ws.x*.16+sin(uT*3.1+aRot*9.)*.05*uWind; mvPosition.xy+=mat2(cos(ra),sin(ra),-sin(ra),cos(ra))*position.xy*sc;
+gl_Position=projectionMatrix*mvPosition;`);
+    }
+    if (!depth) {
+      v = v.replace('#include <fog_vertex>', `#include <fog_vertex>
+vWP=transformed;
+#ifdef USE_INSTANCING
+vWP=(instanceMatrix*vec4(transformed,1.)).xyz;
+#endif`);
+      let f = s.fragmentShader;
+      f = f.replace('#include <common>', `#include <common>
+uniform float uWet,uNight; uniform vec3 uRim,uSunC; varying vec3 vWP; ${NOISE}`);
+      f = f.replace('#include <color_fragment>', `#include <color_fragment>
+{ float pn=vnoise(vWP*vec3(1.1,1.7,1.1))*.5+vnoise(vWP*vec3(4.,2.4,4.)+7.)*.32+vnoise(vWP*vec3(15.,5.,15.))*.18;
+  diffuseColor.rgb*=mix(vec3(.90,.93,1.0),vec3(1.09,1.06,1.0),smoothstep(.28,.72,pn));
+  ${o.ground ? `float up=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz).y;
+  float st=vnoise(vec3(vWP.x*.5,vWP.y*3.2,vWP.z*.5));
+  vec3 rock=mix(vec3(.40,.31,.27),vec3(.66,.55,.45),step(.5,st)*.6+st*.4);
+  diffuseColor.rgb=mix(rock,diffuseColor.rgb,smoothstep(.60,.76,up+(pn-.5)*.2));
+  diffuseColor.rgb*=mix(vec3(.45,.68,.72),vec3(1.),smoothstep(-.5,.22,vWP.y));` : ''}
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.86,.93),uWet*${o.ground ? '.95' : '.45'}); }`);
+      if (o.wind || o.soft) f = f.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0')); // 薄片两面同亮，模拟透光
+      f = f.replace('#include <opaque_fragment>', `${o.trans ? `outgoingLight+=diffuseColor.rgb*mix(uSunC,vec3(1.,.95,.8),.65)*uNight*${o.trans.toFixed(3)};` : ''}{ float rm=1.-max(dot(normalize(vViewPosition),normal),0.); outgoingLight+=uRim*smoothstep(.55,1.,rm)*${(o.rim ?? .22).toFixed(3)}*(.4+diffuseColor.rgb); }
+#include <opaque_fragment>`);
+      s.fragmentShader = f;
+    }
+    s.vertexShader = v;
+  };
+  mat.customProgramCacheKey = () => JSON.stringify(o) + !!depth;
+  return mat;
+}
+export const toon = (p = {}, o = {}) => patch(new THREE.MeshToonMaterial({ gradientMap: ramp, ...p }), o, false);
+export const depthMat = (p, o) => patch(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, ...p }), o, true);
+export const solid = toon({ vertexColors: true });
+
+// ---------- 反向外壳描边 ----------
+export const ink = new THREE.ShaderMaterial({
+  side: THREE.BackSide, uniforms: { uInk: U.uInk, uFogC: U.uFogC, uFogR: U.uFogR },
+  vertexShader: `attribute vec3 aO; varying float vD; void main(){vec4 m=modelViewMatrix*vec4(position,1.);vD=length(m.xyz);
+   m.xyz+=normalize(normalMatrix*aO)*clamp(vD*.00105,.0016,.055); gl_Position=projectionMatrix*m;}`,
+  fragmentShader: `uniform vec3 uInk,uFogC;uniform vec2 uFogR;varying float vD;void main(){gl_FragColor=vec4(mix(uInk,uFogC,smoothstep(uFogR.x*.6,uFogR.y,vD)),1.);}`,
+});
+
+function hullNormals(g) {
+  const p = g.attributes.position, n = g.attributes.normal, m = new Map(), key = i => `${Math.round(p.getX(i) * 2e3)},${Math.round(p.getY(i) * 2e3)},${Math.round(p.getZ(i) * 2e3)}`;
+  for (let i = 0; i < p.count; i++) {
+    const k = key(i), v = [n.getX(i), n.getY(i), n.getZ(i)]; let l = m.get(k); if (!l) m.set(k, l = []);
+    if (!l.some(q => q[0] * v[0] + q[1] * v[1] + q[2] * v[2] > .98)) l.push(v);
+  }
+  const o = new Float32Array(p.count * 3), t = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { t.set(0, 0, 0); for (const q of m.get(key(i))) t.add({ x: q[0], y: q[1], z: q[2] }); if (t.lengthSq() < 1e-6) t.set(n.getX(i), n.getY(i), n.getZ(i)); t.normalize().toArray(o, i * 3); }
+  g.setAttribute('aO', new THREE.BufferAttribute(o, 3));
+}
+
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
+export const mat4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
+  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
+
+/** 把大量小零件合并成一个 draw call，并自动生成描边 */
+export class Batch {
+  constructor() { this.g = []; this.base = null; }
+  add(geo, color, m) {
+    let g = geo.index ? geo.toNonIndexed() : geo.clone();
+    for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    if (m) g.applyMatrix4(m); if (this.base) g.applyMatrix4(this.base);
+    hullNormals(g);
+    const c = new THREE.Color(color), n = g.attributes.position.count, a = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) c.toArray(a, i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.g.push(g); return this;
+  }
+  box(w, h, d, x, y, z, c, rx, ry, rz) { return this.add(new THREE.BoxGeometry(w, h, d), c, mat4(x, y, z, rx, ry, rz)); }
+  cyl(r0, r1, h, x, y, z, c, seg = 12, rx, ry, rz) { return this.add(new THREE.CylinderGeometry(r0, r1, h, seg), c, mat4(x, y, z, rx, ry, rz)); }
+  sph(r, x, y, z, c, sx = 1, sy = 1, sz = 1, seg = 16) { return this.add(new THREE.SphereGeometry(r, seg, Math.ceil(seg * .7)), c, mat4(x, y, z, 0, 0, 0, sx, sy, sz)); }
+  torus(r, t, x, y, z, c, rx, ry, rz, arc = Math.PI * 2, seg = 28) { return this.add(new THREE.TorusGeometry(r, t, 6, seg, arc), c, mat4(x, y, z, rx, ry, rz)); }
+  rod(a, b, r, c, seg = 6, r2 = r) {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length();
+    _q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    return this.add(new THREE.CylinderGeometry(r2, r, L, seg), c, new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5), _q, new THREE.Vector3(1, 1, 1)));
+  }
+  build({ outline = true, cast = true, receive = true, mat = solid } = {}) {
+    const g = mergeGeometries(this.g), G = new THREE.Group(), m = new THREE.Mesh(g, mat);
+    m.castShadow = cast; m.receiveShadow = receive; G.add(m);
+    if (outline) G.add(new THREE.Mesh(g, ink));
+    this.g = []; return G;
+  }
+}
+
+/** 手写三角面 */
+export class Tri {
+  constructor() { this.p = []; this.n = []; this.c = []; }
+  v(p, n, c) { this.p.push(...p); this.n.push(...n); if (c) this.c.push(c.r, c.g, c.b); }
+  quad(a, b, c, d, na, nb = na, nc = nb, nd = na, col) {
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    const f = (u[1] * w[2] - u[2] * w[1]) * na[0] + (u[2] * w[0] - u[0] * w[2]) * na[1] + (u[0] * w[1] - u[1] * w[0]) * na[2];
+    const L = f >= 0 ? [[a, na], [b, nb], [c, nc], [a, na], [c, nc], [d, nd]] : [[a, na], [c, nc], [b, nb], [a, na], [d, nd], [c, nc]];
+    for (const [p, n] of L) this.v(p, n, col);
+  }
+  geo() {
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
+    if (this.c.length) g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); return g;
+  }
+}
+
+// ---------- 画布贴图 ----------
+export function canvasTex(w, h, draw, srgb = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  t.userData.redraw = () => { x.clearRect(0, 0, w, h); draw(x, w, h); t.needsUpdate = true; };
+  return t;
+}
+export const textTex = []; // 字体加载后需要重绘的贴图
+export const JP = '"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic","Noto Sans JP","PingFang SC","Microsoft YaHei",sans-serif';
+export function panel(w, h, tex, x, y, z, ry = 0, extra = {}) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), toon({ map: tex, ...extra })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; return m;
+}
+export const glowTex = canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.18, 'rgba(255,255,255,.55)'); g.addColorStop(.5, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
+export const glows = [];
+export function glow(size, color, x, y, z, k = 1) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }));
+  s.scale.setScalar(size); s.position.set(x, y, z); s.userData.k = k; glows.push(s); return s;
+}
