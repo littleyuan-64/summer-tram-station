@@ -1,12 +1,13 @@
-# 口袋里的夏天：日漫风 3D 微缩场景
+# 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有三个场景，从主页（根目录）点图片进入，场景左上角可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有四个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
 | 夏日电车与向日葵车站 (Summer Tram Station) | `tram-station/` | `/tram-station/` |
 | 夏夜祭典与萤火虫神社 (Summer Shrine Festival) | `shrine-festival/` | `/shrine-festival/` |
 | 雨后放晴的日式杂货铺与路口 (After the Rain: Corner Shop) | `corner-shop/` | `/corner-shop/` |
+| 海风与冬日暖阳的沿海列车 (Winter Sea & Coastal Train) | `winter-coast/` | `/winter-coast/` |
 
 ## 运行
 
@@ -24,12 +25,13 @@ npm run css:home     # 主页
 npm run css:tram     # 电车场景
 npm run css:shrine   # 神社场景
 npm run css:shop     # 杂货铺场景
+npm run css:coast    # 冬日海岸场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：三个场景的截图
+- `shots/`：四个场景的截图
 
 ## 夏日电车与向日葵车站
 
@@ -68,3 +70,17 @@ npm run css:shop     # 杂货铺场景
 - `js/audio.js`：合成雨声、风铃、猫叫、扭蛋音效
 
 点击扭蛋机、猫咪、风铃、红绿灯、冰柜等会有回应。快捷键：`1` 到 `4` 切换视角。
+
+## 海风与冬日暖阳的沿海列车
+
+- `js/main.js`：渲染、三种光影时间、列车时刻、相机、点击互动与面板
+- `js/core.js`：赛璐璐材质、描边、着色器防 NaN 函数、灯光光晕
+- `js/track.js`：轨道曲线、岛屿轮廓、隧道山高度
+- `js/sea.js`：冬日天空、富士山与远岛、海面着色器
+- `js/coast.js`：地面、隧道、海堤与消波块、铁轨、松树、山茶、沿海草丛
+- `js/crossing.js`：踏切、长椅、邮筒、踏板摩托、围栏、路灯、架线
+- `js/train.js`：两节编组电车（红白、蓝白两种涂装）
+- `js/fx.js`：海鸥、海雾、浪花、微光
+- `js/audio.js`：合成海浪、警报、鸣笛与轨道声
+
+点击警报机、长椅、邮筒、摩托、路灯会有回应。快捷键：`T` 触发踏切警报，`1` 到 `4` 切换视角。
