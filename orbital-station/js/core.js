@@ -33,9 +33,10 @@ const skinTex = (() => {
 })();
 
 // ---------- 全局 uniform（所有材质共用同一份引用） ----------
-export const NL = 6, ALT = .10, DIP = Math.sqrt(1 - 1 / ((1 + ALT) ** 2)); // 轨道高度（地球半径=1）与地平俯角的正弦
+export const NL = 7, NP = 11, ALT = .10, DIP = Math.sqrt(1 - 1 / ((1 + ALT) ** 2)); // 轨道高度（地球半径=1）与地平俯角的正弦
 export const U = {
   uR: num(0), uPx: num(1), uN: { value: noiseTex }, uP: { value: skinTex }, uSun: vec(0, 0, -1), uKeyD: vec(0, 1, 0), uKeyC: col('#fff'), uEarthC: col('#000'), uLimbC: col('#000'), uWin: num(0),
+  uAsm: { value: Array.from({ length: NP }, () => new THREE.Vector4(0, 0, 0, 0)) }, // 组装动画：每个分段的偏移与隐藏标记
   uLp: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, -99, 0, 1)) }, uLc: { value: Array.from({ length: NL }, () => new THREE.Vector3()) }, // 作业灯：位置+半径、颜色×亮度
 };
 
@@ -62,7 +63,11 @@ uniform vec3 uSun,uKeyD,uKeyC,uEarthC,uLimbC;uniform vec4 uLp[${NL}];uniform vec
 vec3 envE(vec3 d,float r){float y=d.y+${DIP.toFixed(4)},w=.012+r*.55,e=1.-ss(-w,w,y),g=.5+.5*dot(nz(vec3(d.x,0.,d.z)),nz(vec3(uSun.x,0.,uSun.z)));return uEarthC*e*(.55+.45*g)+uLimbC*exp(-min(abs(y)/(.03+r*.35),30.))*(.12+.88*pw(g,8.));}
 void lamps(vec3 p,vec3 n,vec3 v,float sh,out vec3 df,out vec3 sp){df=sp=vec3(0.);for(int i=0;i<${NL};i++){vec3 l=uLp[i].xyz-p;float d2=dot(l,l),r2=max(uLp[i].w*uLp[i].w,.01),a=1./(1.+5.*d2/r2);a*=a*ss(3.,.6,d2/r2);vec3 L=nz(l);df+=uLc[i]*a*max(dot(n,L),0.);sp+=uLc[i]*a*pw(max(dot(n,nz(L+v)),0.),sh);}}
 `;
-const VERT = s => s.replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec2 vQ;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvQ=uv;vWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+const PARTV = s => s.replace('#include <common>', `#include <common>\nattribute float aPart;uniform vec4 uAsm[${NP}];`).replace('#include <begin_vertex>', `#include <begin_vertex>\n{vec4 A=uAsm[int(clamp(aPart+.5,0.,${NP - 1}.5))];transformed=A.w>.5?vec3(0.,0.,0.):transformed+A.xyz;}`);
+/** 让内置材质（舷窗、阴影深度）也跟随分段位移 */
+export const parted = m => { m.onBeforeCompile = s => { s.uniforms.uAsm = U.uAsm; s.vertexShader = PARTV(s.vertexShader); }; m.customProgramCacheKey = () => 'parted'; return m; };
+export const partDepth = parted(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }));
+const VERT = s => PARTV(s).replace('#include <common>', '#include <common>\nvarying vec3 vWP;varying vec2 vQ;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvQ=uv;vWP=(modelMatrix*vec4(transformed,1.)).xyz;');
 
 /** 舱体材质：蒙皮接缝凹凸 + 地球反照反射 + 作业灯。o: tex 蒙皮强度，bump 凹凸，foil 多层隔热膜褶皱 */
 export function skin(p = {}, o = {}) {
@@ -70,7 +75,8 @@ export function skin(p = {}, o = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U); s.vertexShader = VERT(s.vertexShader);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP;varying vec2 vQ;uniform sampler2D uP,uN;${SAFE}${ENVG}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\nvec4 sk=texture2D(uP,vQ*.25);vec4 dirt=texture2D(uN,vQ*.11);diffuseColor.rgb*=mix(1.,sk.r*1.22,${F(tex)})*(.86+.22*dirt.r);`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\nvec4 sk=texture2D(uP,vQ*.25);vec4 dirt=texture2D(uN,vQ*.11);diffuseColor.rgb*=mix(1.,sk.r*1.22,${F(tex)})*(.84+.22*dirt.r);
+{float st=texture2D(uN,vQ*vec2(1.3,.07)+.3).r,sm=texture2D(uN,vQ*.33+.6).r,fi=texture2D(uN,vQ*2.7).r,sc=ss(.60,.80,sm*.75+fi*.25),ru=ss(.56,.74,st);diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.76,.69),ru*.55*${F(Math.min(1, (o.tex ?? .8) * 1.2))});diffuseColor.rgb*=1.-.34*sc*${F(o.tex ?? .8)};diffuseColor.rgb*=1.-.30*ss(.34,.22,sk.g)*${F(o.tex ?? .8)};} // 使用痕迹：流痕、烟渍、接缝积灰`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor*mix(1.,.55+sk.b*.9,${F(tex)}),.10,1.);`)
       // 自写凹凸：全程用 nz 防零，不使用内置 bumpMap（其 normalize 在退化像素上可能得到 NaN）
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{vec3 px=dFdx(-vViewPosition),py=dFdy(-vViewPosition),r1=cross(py,normal),r2=cross(normal,px);float det=dot(px,r1);vec2 ux=dFdx(vQ),uy=dFdy(vQ);
@@ -106,6 +112,9 @@ gl_FragColor=fin(gl_FragColor);`);
   }; return m;
 })();
 
+/** 舱外看到的舷窗玻璃：白天映出天空与地球，夜里透出暖光 */
+export const glass = (() => { const m = new THREE.MeshBasicMaterial({ vertexColors: true }); m.onBeforeCompile = s => { Object.assign(s.uniforms, U); s.vertexShader = PARTV(s.vertexShader).replace('#include <common>', '#include <common>\nvarying vec3 vWP,vGN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGN=mat3(modelMatrix)*normal;vWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWP,vGN;${SAFE}${ENVG}`).replace('#include <opaque_fragment>', `{vec3 n=nz(vGN),v=nz(cameraPosition-vWP),r=reflect(-v,n);float f=.22+.78*pw(1.-clamp(dot(n,v),0.,1.),4.);float day=ss(1.2,.25,dot(diffuseColor.rgb,vec3(.333)));outgoingLight=diffuseColor.rgb*mix(1.,.10,day)*(.62+.38*clamp(dot(n,v),0.,1.))+envE(r,.04)*f+uKeyC*pw(max(dot(r,nz(uKeyD)),0.),900.)*.8;}\n#include <opaque_fragment>\ngl_FragColor=fin(gl_FragColor);`); }; m.customProgramCacheKey = () => 'glass'; return m; })();
 const _q = new THREE.Quaternion();
 export const mat4 = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
 
@@ -122,19 +131,19 @@ export function plate(pts, th) { const u = pts.map(([x, y, z], i) => [x, y + (Ar
 
 /** 把大量小零件合并成一个 draw call；保留以米为单位的 uv，蒙皮贴图密度处处一致 */
 export class Batch {
-  constructor(base = null) { this.g = []; this.base = base; }
+  constructor(base = null, part = null) { this.g = []; this.base = base; this.part = part; }
   add(geo, color, m, su = 1, sv = su) {
     const g = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); const N = g.attributes.position.count, p = g.attributes.position;
     let uv = g.attributes.uv; if (!uv) { uv = new THREE.BufferAttribute(new Float32Array(N * 2), 2); for (let i = 0; i < N; i++) uv.setXY(i, p.getX(i) + p.getZ(i) * .7, p.getY(i) + p.getZ(i) * .5); g.setAttribute('uv', uv); } else { const ox = rnd() * 4, oy = rnd() * 4; for (let i = 0; i < N; i++) uv.setXY(i, uv.getX(i) * su + ox, uv.getY(i) * sv + oy); }
     if (m) g.applyMatrix4(m); if (this.base) g.applyMatrix4(this.base); const n = g.attributes.normal, c = new THREE.Color(color), a = new Float32Array(N * 3); for (let i = 0; i < N; i++) { if (!(Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) > 1e-4)) n.setXYZ(i, 0, 1, 0); c.toArray(a, i * 3); } // 退化三角面兜底
-    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.g.push(g); return this;
+    g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (this.part) { g.computeBoundingBox(); const q = g.boundingBox.getCenter(new THREE.Vector3()); g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(N).fill(this.part(q.x, q.y, q.z)), 1)); } this.g.push(g); return this;
   }
   box(w, h, d, x, y, z, c, rx, ry, rz) { const g = new THREE.BoxGeometry(w, h, d), u = g.attributes.uv, D = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < 24; i++) { const [a, b] = D[i >> 2]; u.setXY(i, u.getX(i) * a, u.getY(i) * b); } return this.add(g, c, mat4(x, y, z, rx, ry, rz)); }
   cyl(r0, r1, h, x, y, z, c, seg = 10, rx, ry, rz, open = false) { return this.add(new THREE.CylinderGeometry(r0, r1, h, seg, 1, open), c, mat4(x, y, z, rx, ry, rz), Math.PI * 2 * Math.max(r0, r1), h); }
   sph(r, x, y, z, c, seg = 12, sx = 1, sy = 1, sz = 1) { return this.add(new THREE.SphereGeometry(r, seg, Math.ceil(seg * .7)), c, mat4(x, y, z, 0, 0, 0, sx, sy, sz), 6 * r, 3 * r); }
   tor(R, r, x, y, z, c, rx, ry, rz, s = 6, t = 28) { return this.add(new THREE.TorusGeometry(R, r, s, t), c, mat4(x, y, z, rx, ry, rz), 6 * R, 6 * r); }
   rod(a, b, r, c, seg = 5, r2 = r) { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A), L = d.length(); if (L < 1e-5) return this; _q.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); return this.add(new THREE.CylinderGeometry(r2, r, L, seg), c, new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5), _q, new THREE.Vector3(1, 1, 1)), 6.28 * r, L); }
-  build(mat = hull, cast = true) { const m = new THREE.Mesh(mergeGeometries(this.g), mat); this.g = []; m.castShadow = cast; m.receiveShadow = true; return m; }
+  build(mat = hull, cast = true) { const m = new THREE.Mesh(mergeGeometries(this.g), mat); this.g = []; m.castShadow = cast; m.receiveShadow = true; if (this.part) m.customDepthMaterial = partDepth; return m; }
 }
 
 // ---------- 画布贴图 ----------

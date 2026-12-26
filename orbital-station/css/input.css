@@ -55,3 +55,14 @@ h1 { color: #f1f5f8; letter-spacing: .03em; text-shadow: 0 2px 18px rgba(4,10,18
 @media (max-width: 900px) { .read { top: 76px; width: calc(100vw - 24px); grid-template-columns: repeat(4, 1fr); padding: 8px 2px; } .read dd { font-size: 16px; } .read dt, .read small { font-size: 13px; } .quit { top: 16px; right: 12px; } .piloting #say { top: 180px; font-size: 22px; } .keys { display: none; } #stick { left: 16px; bottom: 24px; } .holds { right: 12px; bottom: 24px; } }
 @media (max-width: 480px) { .read small { display: none; } .hb { min-width: 58px; } }
 @media (max-height: 520px) { .read { top: 8px; width: 460px; padding: 4px 2px; } .read small { display: none; } .piloting #say { top: auto; bottom: 16px; } .keys { display: none; } }
+
+/* 头盔面罩、组装动画 */
+#visor { background: radial-gradient(ellipse 62% 74% at 50% 47%, rgba(0,0,0,0) 78%, rgba(150,175,205,.10) 86%, rgba(12,14,18,.55) 92%, rgba(9,10,13,.97) 100%); }
+.helmet header h1, .helmet header .sub, .helmet #hint { opacity: 0 !important; }
+#skip { display: none; position: fixed; right: 24px; bottom: 24px; min-height: 48px; padding: 0 18px; }
+.showing #skip { display: grid; }
+.showing header, .showing #panel, .showing #hint { display: none; }
+.showing #say { bottom: 84px; }
+@media (max-width: 1279px) { .beam { flex: 1 0 auto; } }
+@media (max-width: 639px) { .tasks .beam { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; padding: 6px 0; font-size: 13px; line-height: 1.25; white-space: nowrap; } }
+.inside header h1, .inside header p, .inside header div { text-shadow: 0 0 3px rgba(8,14,24,.9), 0 1px 10px rgba(8,14,24,.8), 0 0 22px rgba(8,14,24,.55); }
