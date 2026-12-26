@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有十一个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有十二个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -15,6 +15,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有十一个场景，从主页�
 | 向阳花房与猫的午后咖啡角 (Sunny Conservatory & Cat Cafe) | `sunny-conservatory/` | `/sunny-conservatory/` |
 | 深海暴风雨中的航母甲板 (Stormy Carrier Flight Deck) | `carrier-deck/` | `/carrier-deck/` |
 | 微缩轨道空间站与蓝星日出 (Orbital Space Station & Sunrise) | `orbital-station/` | `/orbital-station/` |
+| 玻璃穹顶深海观测站与珊瑚礁 (Deep Sea Research Dome) | `deep-sea-dome/` | `/deep-sea-dome/` |
 
 ## 运行
 
@@ -40,12 +41,13 @@ npm run css:onsen    # 红叶温泉场景
 npm run css:sunny    # 向阳花房场景
 npm run css:deck     # 航母甲板场景
 npm run css:orbit    # 轨道空间站场景
+npm run css:dome     # 深海观测站场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：十一个场景的截图
+- `shots/`：十二个场景的截图
 
 ## 夏日电车与向日葵车站
 
@@ -199,3 +201,14 @@ npm run css:orbit    # 轨道空间站场景
 - `js/audio.js`：合成的舱内环境声、无线电与对接音效
 
 点击货运飞船会停靠或撤离；太阳翼、雷达、穹顶观察窗也可以点。快捷键：`F` 停靠或撤离，`1` 到 `4` 切换视角。
+
+## 玻璃穹顶深海观测站与珊瑚礁
+
+- `deep-sea-dome/js/core.js`：防 NaN 函数、水体雾（FogExp2 公式，颜色随视线方向变化）、焦散、探照灯与荧光材质
+- `deep-sea-dome/js/reef.js`：浮岛、火山岩、六种珊瑚、随流摆动的海草
+- `deep-sea-dome/js/station.js`：穹顶框架与折射玻璃、室内、声呐、外部探照灯
+- `deep-sea-dome/js/sub.js`：迷你潜水器与光锥
+- `deep-sea-dome/js/life.js`：海水背景、光柱、气泡、微粒、水母、鱼群
+- `deep-sea-dome/js/post.js`、`audio.js`、`main.js`：后期与坏像素净化、合成音效、状态与交互
+
+操作：拖动旋转，滚轮缩放。点潜水器或按 `F` 开关探照灯，点水母、声呐、穹顶也有回应；`1`–`4` 切换镜头。

@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "css": "npm run css:home && npm run css:tram && npm run css:shrine && npm run css:shop && npm run css:coast && npm run css:sakura && npm run css:cliff && npm run css:forest && npm run css:onsen && npm run css:sunny && npm run css:deck && npm run css:orbit",
+    "css": "npm run css:home && npm run css:tram && npm run css:shrine && npm run css:shop && npm run css:coast && npm run css:sakura && npm run css:cliff && npm run css:forest && npm run css:onsen && npm run css:sunny && npm run css:deck && npm run css:orbit && npm run css:dome",
     "css:home": "tailwindcss -c tailwind.config.js -i css/input.css -o css/tailwind.css --minify",
     "css:tram": "tailwindcss -c tram-station/tailwind.config.js -i tram-station/css/input.css -o tram-station/css/tailwind.css --minify",
     "css:shrine": "tailwindcss -c shrine-festival/tailwind.config.js -i shrine-festival/css/input.css -o shrine-festival/css/tailwind.css --minify",
@@ -17,6 +17,7 @@
     "css:sunny": "tailwindcss -c sunny-conservatory/tailwind.config.js -i sunny-conservatory/css/input.css -o sunny-conservatory/css/tailwind.css --minify",
     "css:deck": "tailwindcss -c carrier-deck/tailwind.config.js -i carrier-deck/css/input.css -o carrier-deck/css/tailwind.css --minify",
     "css:orbit": "tailwindcss -c orbital-station/tailwind.config.js -i orbital-station/css/input.css -o orbital-station/css/tailwind.css --minify",
+    "css:dome": "tailwindcss -c deep-sea-dome/tailwind.config.js -i deep-sea-dome/css/input.css -o deep-sea-dome/css/tailwind.css --minify",
     "start": "npx serve ."
   },
   "keywords": [],

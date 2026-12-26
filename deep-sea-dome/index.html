@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="h-full">
+<head>
+<meta charset="utf-8">
+<title>玻璃穹顶深海观测站与珊瑚礁</title>
+<meta name="claude:search" content="玻璃穹顶深海观测站与珊瑚礁：可以自由旋转缩放的 3D 海底微缩场景。亮着暖灯的玻璃穹顶立在珊瑚礁上，发光水母和黄色潜水器在周围漂游，水波焦散在沙地上流动。可切换浅海阳光、暮光层与深渊夜航，调节洋流速度。An interactive 3D diorama of a glass-domed deep sea research station on a coral reef, made with Three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Saira:wght@700&family=Noto+Sans+SC:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/tailwind.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js"}}</script>
+</head>
+<body class="h-full m-0 overflow-hidden bg-sky text-ink font-sans font-medium">
+<canvas id="gl" class="fixed inset-0 w-full h-full block touch-none cursor-grab active:cursor-grabbing" aria-label="海底珊瑚礁上玻璃穹顶观测站的 3D 场景，拖动旋转，滚轮缩放，点击潜水器可开关探照灯"></canvas>
+
+<header class="fixed left-4 top-4 sm:left-8 sm:top-6 pointer-events-none">
+  <h1 class="text-[40px] sm:text-[58px] leading-[1.12] font-normal m-0">玻璃穹顶<br>深海观测站</h1>
+  <p class="sub mt-1.5 text-[15px] sm:text-base">Deep Sea Research Dome</p>
+  <nav class="mt-3 xl:mt-0 xl:fixed xl:right-8 xl:top-6 flex flex-wrap gap-2" aria-label="主页与其他场景">
+    <a href="../" class="pointer-events-auto inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-lake focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake"><svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.200L1.800 9.400l1.300 1.500 1-.9V17h4.400v-4.500h3V17h4.400v-7l1 .9 1.300-1.500z"/></svg>回主页</a>
+    <button type="button" popovertarget="scenes" class="pointer-events-auto inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-lake focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">其他场景<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>
+    <div popover id="scenes" aria-label="其他场景" class="pointer-events-auto m-auto p-4 border-0 rounded-2xl bg-paper text-ink w-[min(520px,calc(100vw-32px))] shadow-[0_18px_60px_rgba(0,0,0,.35)] backdrop:bg-black/40">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-1">
+        <a href="../tram-station/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">夏日车站</a>
+        <a href="../shrine-festival/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">夏夜神社</a>
+        <a href="../corner-shop/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">雨后杂货铺</a>
+        <a href="../winter-coast/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">冬日海岸</a>
+        <a href="../sakura-slope/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">樱花坡道</a>
+        <a href="../cliff-bakery/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">悬崖面包房</a>
+        <a href="../forest-treehouse/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">森林树屋</a>
+        <a href="../autumn-onsen/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">红叶温泉</a>
+        <a href="../sunny-conservatory/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">向阳花房</a>
+        <a href="../carrier-deck/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">风暴航母</a>
+        <a href="../orbital-station/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">轨道空间站</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<p id="hint" class="m-0 px-3 py-1 rounded-lg bg-paper/75 text-ink fixed right-8 top-8 xl:top-[82px] text-[14px] pointer-events-none transition-opacity duration-700 hidden md:block">拖动旋转，滚轮缩放，点潜水器开关探照灯</p>
+<p id="say" role="status" class="brush sub fixed inset-x-4 bottom-[230px] xl:bottom-[150px] text-center text-[26px] pointer-events-none opacity-0"></p>
+
+<section id="panel" aria-label="场景控制" class="fixed left-1/2 -translate-x-1/2 bottom-3 sm:bottom-5 w-[calc(100%-24px)] max-w-[1240px] rounded-2xl bg-paper/95 shadow-[0_10px_36px_rgba(30,80,100,.28)] flex items-end xl:items-center gap-2 px-3 py-2 sm:px-4">
+  <div class="body grid flex-1 min-w-0 grid-cols-2 xl:grid-cols-[336px_minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-center">
+    <div class="col-span-2 xl:col-span-1 flex gap-1" role="group" aria-label="深海深度">
+      <button class="seg" data-mode="sun" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2.200M4.500 4.500L6 6M15.500 4.500L14 6M6.500 10a3.500 3.500 0 0 1 7 0M1.500 13.500q2.100-2 4.250 0t4.250 0 4.250 0 4.250 0M4 17.500h12"/></svg>浅海阳光</button>
+      <button class="seg" data-mode="dusk" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a6 6 0 0 1 12 0q-1.500 1.500-3 0-1.500 1.500-3 0-1.500 1.500-3 0-1.500 1.500-3 0M6.500 13q1 2-.3 4.500M10 13q-1 2.200 0 5M13.500 13q-1 2 .3 4.500"/></svg>暮光层</button>
+      <button class="seg" data-mode="deep" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 8.500h5v3h-5zM7.500 8.500L18 4.500v11L7.500 11.500"/></svg>深渊夜航</button>
+    </div>
+    <div class="col-span-2 xl:col-span-1 flex items-center gap-3 min-w-0">
+      <label class="knob flex-1"><span class="lab flex justify-between gap-2"><span>洋流速度</span><output id="flowv" for="flow"></output></span><input id="flow" type="range" min="0" max="1" step="0.01" value="0.4" style="--c:#35c4c0" aria-label="洋流速度"></label>
+      <button id="lamp" class="beam" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.500a4 3.500 0 0 1 4-3.500h3a4 3.500 0 0 1 0 7H6a4 3.500 0 0 1-4-3.500M6 6V4h2.500v2M15 7l3-1.500M15.500 9.500H19M15 12l3 1.500"/></svg><span id="lampt" class="min-w-[60px]">关探照灯</span></button>
+    </div>
+    <div class="col-span-2 xl:col-span-1 flex gap-0.5 overflow-x-auto" role="group" aria-label="视角探索">
+      <button class="chip" data-view="in" aria-pressed="false">观测站内部</button><button class="chip" data-view="sub" aria-pressed="false">迷你潜水器</button><button class="chip" data-view="jelly" aria-pressed="false">发光水母群</button><button class="chip" data-view="all" aria-pressed="true">海底全景</button>
+    </div>
+  </div>
+  <div class="tools flex flex-col xl:flex-row">
+    <button id="snd" class="ico" aria-pressed="true" aria-label="关闭声音"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    <button id="fold" class="ico" aria-expanded="true" aria-label="收起面板"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>
+  </div>
+</section>
+
+<div id="load" class="fixed inset-0 z-20 bg-paper grid place-items-center">
+  <div class="w-[min(320px,80vw)] text-center"><p class="brush text-[34px] m-0">正在下潜</p><div class="mt-5 h-[6px] rounded bg-ink/20 overflow-hidden"><div id="bar" class="h-full w-0 bg-lake rounded transition-[width] duration-300"></div></div><p id="ltxt" class="mt-3 text-[15px]" role="status">请检查舱门</p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
