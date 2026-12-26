@@ -3,16 +3,14 @@
 @tailwind utilities;
 h1, h2 { font-family: "ZCOOL KuaiLe", "Yuanti SC", "YouYuan", "PingFang SC", "Microsoft YaHei", sans-serif; text-wrap: balance; }
 @layer components {
-  .card { @apply flex flex-col text-ink no-underline min-w-0 rounded-2xl; }
+  .card { @apply block text-ink no-underline min-w-0 rounded-xl; }
   .card:focus-visible { @apply outline outline-[3px] outline-offset-4 outline-ink; }
-  .pic { @apply block relative overflow-hidden rounded-2xl aspect-[4/3]; }
-  .pic img { @apply absolute inset-0 w-full h-full object-cover; transition: transform .7s cubic-bezier(.22, .8, .25, 1); }
-  .cap { @apply block pt-4; }
-  .cap h2 { @apply m-0 font-normal text-[25px] leading-[1.25]; }
-  .cap p { @apply m-0 mt-2 text-[15px] leading-[1.7] max-w-[27em]; text-wrap: pretty; }
-  .go { @apply inline-block align-[-5px] ml-2; transition: transform .3s; }
+  .card h2 { @apply m-0 mt-2 font-normal text-[16px] sm:text-[17px] xl:text-[19px] leading-[1.3]; word-break: keep-all; }
+  .pic { @apply block relative overflow-hidden rounded-xl aspect-[4/3] sm:aspect-[8/5]; }
+  .pic img { @apply absolute inset-0 w-full h-full object-cover; transition: transform .6s cubic-bezier(.22, .8, .25, 1); }
+  /* 简介：鼠标悬停或键盘选中时浮现；触屏上不显示，读屏软件仍可读到 */
+  .note { @apply absolute inset-x-0 bottom-0 px-3.5 pb-3 pt-10 text-white text-[14px] leading-[1.6] opacity-0; background: linear-gradient(transparent, rgba(8, 22, 36, .62) 38%, rgba(8, 22, 36, .86)); transition: opacity .25s; text-wrap: pretty; }
+  .card:focus-visible .note { @apply opacity-100; }
 }
-@media (min-width: 1280px) { .cap h2 { font-size: 22px; } .go { width: 22px; height: 22px; } }
-@media (min-width: 1680px) { .cap h2 { font-size: 27px; } }
-@media (hover: hover) { .card:hover .go { transform: translateX(6px); } .card:hover img { transform: scale(1.04); } }
-@media (prefers-reduced-motion: reduce) { .pic img, .go { transition: none !important; } }
+@media (hover: hover) { .card:hover .note { opacity: 1; } .card:hover img { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .pic img, .note { transition: none !important; } }

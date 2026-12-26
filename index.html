@@ -10,59 +10,61 @@
 <link rel="stylesheet" href="css/tailwind.css">
 </head>
 <body class="m-0 bg-air text-ink font-sans font-medium">
-<header class="px-5 sm:px-8 lg:px-10 pt-7 lg:pt-8 pb-6 lg:flex lg:items-end lg:justify-between lg:gap-12">
-  <h1 class="m-0 font-normal text-[clamp(50px,7.200vw,104px)] leading-none">口袋里的小岛</h1>
-  <p class="m-0 mt-4 lg:mt-0 max-w-[25em] text-[17px] leading-[1.75] lg:pb-1">从落樱纷飞的春天，一直走到有暖阳的冬天。十二座小岛都能拿在手里转着看，点一张图就能进去。</p>
+<div class="max-w-[1600px] mx-auto px-4 sm:px-8 pb-6">
+<header class="pt-5 pb-4 sm:flex sm:items-end sm:justify-between sm:gap-10">
+  <h1 class="m-0 font-normal text-[42px] lg:text-[56px] leading-none">口袋里的小岛</h1>
+  <p class="m-0 mt-2.5 sm:mt-0 text-[15px] lg:text-base leading-[1.6]">十二座可以转着看的小岛，点一张图就能进去。</p>
 </header>
-<main class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5 gap-y-9 px-5 sm:px-8 lg:px-10 pb-12">
-    <a href="forest-treehouse/" class="card">
-      <span class="pic"><img src="shots/forest-treehouse.webp" width="1600" height="1200" alt="漂浮小岛上的参天古树和尖顶树屋，小溪绕过发光的蘑菇从岛边落下" style="object-position:50% 50%"></span>
-      <div class="cap"><h2>森林树屋与发光蘑菇溪谷<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>老树上有间亮着灯的小木屋，溪水从青苔木桥下流过。点一点蘑菇，它会慢慢呼吸，把光传给旁边的蘑菇。</p></div>
+<main class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-3.5 sm:gap-x-5 gap-y-4">
+    <a href="orbital-station/" class="card">
+      <span class="pic"><img src="shots/small/orbital-station.webp" width="800" height="600" alt="空间站悬在蔚蓝的地球弧面上，太阳正从大气边缘升起" style="object-position:50% 46%"><span class="note">太阳从大气边缘升起，太阳翼透出金色的光。可以驾驶飞船对接、出舱检修，还能迎接来访的航天飞机。</span></span>
+      <h2>微缩轨道空间站<wbr>与蓝星日出</h2>
     </a>
     <a href="sakura-slope/" class="card">
-      <span class="pic"><img src="shots/sakura-slope.webp" width="1600" height="1200" alt="开满樱花的坡道和坡顶的两层木造书屋，山下是小镇的屋顶" style="object-position:44% 50%"></span>
-      <div class="cap"><h2>樱花飞舞的坡道与小镇书屋<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>坡道顶上有家旧书店，门口的书架随便翻。风一吹，整条坡都在落花。</p></div>
+      <span class="pic"><img src="shots/small/sakura-slope.webp" width="800" height="600" alt="开满樱花的坡道和坡顶的两层木造书屋，山下是小镇的屋顶" style="object-position:44% 50%"><span class="note">坡道顶上有家旧书店，门口的书架随便翻。风一吹，整条坡都在落花。</span></span>
+      <h2>樱花飞舞的<wbr>坡道<wbr>与小镇书屋</h2>
     </a>
     <a href="tram-station/" class="card">
-      <span class="pic"><img src="shots/tram-station.webp" width="1600" height="1200" alt="午后海边的红白电车、小站台和一大片向日葵" style="object-position:46% 50%"></span>
-      <div class="cap"><h2>夏日电车与向日葵车站<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>红白电车沿着海边进站，向日葵开满铁轨旁。可以叫车，也可以坐进车里看窗外。</p></div>
-    </a>
-    <a href="cliff-bakery/" class="card">
-      <span class="pic"><img src="shots/cliff-bakery.webp" width="1600" height="1200" alt="海边悬崖上的红瓦面包房和红白条纹灯塔，海面上有小帆船" style="object-position:50% 50%"></span>
-      <div class="cap"><h2>海风悬崖上的红顶面包房与灯塔<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>烟囱冒着白烟，刚出炉的面包摆在橱窗里。点一下灯塔，光会扫过海面。</p></div>
-    </a>
-    <a href="sunny-conservatory/" class="card">
-      <span class="pic"><img src="shots/sunny-conservatory.webp" width="1600" height="1200" alt="白框玻璃花房里的圆桌、藤椅和绿植，橘猫睡在窗边长椅上" style="object-position:50% 50%"></span>
-      <div class="cap"><h2>向阳花房与猫的午后咖啡角<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>阳光穿过玻璃屋顶，在地板上画出格子。摸摸窗边的橘猫，它会伸个懒腰。</p></div>
-    </a>
-    <a href="corner-shop/" class="card">
-      <span class="pic"><img src="shots/corner-shop.webp" width="1600" height="1200" alt="雨后街角的瓦顶杂货铺，身后有彩虹，路面映着倒影" style="object-position:52% 50%"></span>
-      <div class="cap"><h2>雨后放晴的日式杂货铺与路口<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>雨刚停，彩虹挂在瓦顶后面。去拧一颗扭蛋，或者摸摸长椅上的猫。</p></div>
+      <span class="pic"><img src="shots/small/tram-station.webp" width="800" height="600" alt="午后海边的红白电车、小站台和一大片向日葵" style="object-position:46% 50%"><span class="note">红白电车沿着海边进站，向日葵开满铁轨旁。可以叫车，也可以坐进车里看窗外。</span></span>
+      <h2>夏日电车<wbr>与向日葵车站</h2>
     </a>
     <a href="shrine-festival/" class="card">
-      <span class="pic"><img src="shots/shrine-festival.webp" width="1600" height="1200" alt="月光下亮着灯笼的神社、鸟居和祭典摊位" style="object-position:56% 50%"></span>
-      <div class="cap"><h2>夏夜祭典与萤火虫神社<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>石阶上的灯笼一盏盏亮起来，萤火虫飞过木桥。点燃烟花，等天亮。</p></div>
+      <span class="pic"><img src="shots/small/shrine-festival.webp" width="800" height="600" alt="月光下亮着灯笼的神社、鸟居和祭典摊位" style="object-position:56% 50%"><span class="note">石阶上的灯笼一盏盏亮起来，萤火虫飞过木桥。点燃烟花，等天亮。</span></span>
+      <h2>夏夜祭典<wbr>与萤火虫神社</h2>
+    </a>
+    <a href="cliff-bakery/" class="card">
+      <span class="pic"><img src="shots/small/cliff-bakery.webp" width="800" height="600" alt="海边悬崖上的红瓦面包房和红白条纹灯塔，海面上有小帆船" style="object-position:50% 50%"><span class="note">烟囱冒着白烟，刚出炉的面包摆在橱窗里。点一下灯塔，光会扫过海面。</span></span>
+      <h2>海风悬崖上的<wbr>红顶面包房<wbr>与灯塔</h2>
+    </a>
+    <a href="deep-sea-dome/" class="card">
+      <span class="pic"><img src="shots/small/deep-sea-dome.webp" width="800" height="600" alt="珊瑚礁上亮着暖灯的玻璃穹顶观测站，发光水母和黄色潜水器在周围漂游" style="object-position:50% 38%"><span class="note">穹顶里亮着暖灯，水母在窗外一张一合。点一下黄色潜水器，开关它的探照灯。</span></span>
+      <h2>玻璃穹顶深海观测站<wbr>与珊瑚礁</h2>
     </a>
     <a href="autumn-onsen/" class="card">
-      <span class="pic"><img src="shots/autumn-onsen.webp" width="1600" height="1200" alt="黄昏里红枫环绕的木造温泉旅馆，池面飘着白色热气" style="object-position:50% 50%"></span>
-      <div class="cap"><h2>红叶露天温泉与木质旅馆<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>池水冒着热气，红叶一片片落进来。敲一下竹筒，听它倒水，再咚地一声弹回来。</p></div>
+      <span class="pic"><img src="shots/small/autumn-onsen.webp" width="800" height="600" alt="黄昏里红枫环绕的木造温泉旅馆，池面飘着白色热气" style="object-position:50% 50%"><span class="note">池水冒着热气，红叶一片片落进来。敲一下竹筒，听它倒水，再咚地一声弹回来。</span></span>
+      <h2>红叶露天温泉<wbr>与木质旅馆</h2>
+    </a>
+    <a href="sunny-conservatory/" class="card">
+      <span class="pic"><img src="shots/small/sunny-conservatory.webp" width="800" height="600" alt="白框玻璃花房里的圆桌、藤椅和绿植，橘猫睡在窗边长椅上" style="object-position:50% 50%"><span class="note">阳光穿过玻璃屋顶，在地板上画出格子。摸摸窗边的橘猫，它会伸个懒腰。</span></span>
+      <h2>向阳花房<wbr>与猫的<wbr>午后咖啡角</h2>
+    </a>
+    <a href="forest-treehouse/" class="card">
+      <span class="pic"><img src="shots/small/forest-treehouse.webp" width="800" height="600" alt="漂浮小岛上的参天古树和尖顶树屋，小溪绕过发光的蘑菇从岛边落下" style="object-position:50% 50%"><span class="note">老树上有间亮着灯的小木屋，溪水从青苔木桥下流过。点一点蘑菇，它会慢慢呼吸，把光传给旁边的蘑菇。</span></span>
+      <h2>森林树屋<wbr>与发光蘑菇溪谷</h2>
+    </a>
+    <a href="corner-shop/" class="card">
+      <span class="pic"><img src="shots/small/corner-shop.webp" width="800" height="600" alt="雨后街角的瓦顶杂货铺，身后有彩虹，路面映着倒影" style="object-position:52% 50%"><span class="note">雨刚停，彩虹挂在瓦顶后面。去拧一颗扭蛋，或者摸摸长椅上的猫。</span></span>
+      <h2>雨后放晴的<wbr>日式杂货铺<wbr>与路口</h2>
+    </a>
+    <a href="carrier-deck/" class="card">
+      <span class="pic"><img src="shots/small/carrier-deck.webp" width="800" height="600" alt="台风黑夜里的航母甲板，三色引导灯映在湿钢板上，战机停在弹射器前" style="object-position:50% 50%"><span class="note">台风夜，甲板灯在积水里拖出长长的倒影。点一下战机，挡焰板升起，它就冲进暴雨里。</span></span>
+      <h2>深海暴风雨中的<wbr>航母甲板</h2>
     </a>
     <a href="winter-coast/" class="card">
-      <span class="pic"><img src="shots/winter-coast.webp" width="1600" height="1200" alt="冬日海边的踏切，蓝白电车正驶过，远处是富士山" style="object-position:50% 50%"></span>
-      <div class="cap"><h2>海风与冬日暖阳的沿海列车<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>按响踏切，栏杆落下，电车贴着海面开过去。长椅上的热红茶还没凉。</p></div>
-    </a>
-    <a href="carrier-deck/" class="card xl:col-span-3">
-      <span class="pic xl:!aspect-[5/2]"><img src="shots/carrier-deck.webp" width="1600" height="1200" alt="台风黑夜里的航母甲板，三色引导灯映在湿钢板上，战机停在弹射器前" style="object-position:50% 50%"></span>
-      <div class="cap"><h2>深海暴风雨中的航母甲板<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>台风夜，甲板灯在积水里拖出长长的倒影。点一下战机，挡焰板升起，它就冲进暴雨里。</p></div>
-    </a>
-    <a href="orbital-station/" class="card sm:col-span-2 xl:col-span-3">
-      <span class="pic xl:!aspect-[5/2]"><img src="shots/orbital-station.webp" width="1600" height="1200" alt="空间站悬在蔚蓝的地球弧面上，太阳正从大气边缘升起" style="object-position:50% 46%"></span>
-      <div class="cap"><h2>微缩轨道空间站与蓝星日出<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>太阳从大气边缘升起，太阳翼透出金色的光。可以驾驶飞船对接、出舱检修，还能迎接来访的航天飞机。</p></div>
-    </a>
-    <a href="deep-sea-dome/" class="card sm:col-span-2 xl:col-span-3">
-      <span class="pic xl:!aspect-[5/2]"><img src="shots/deep-sea-dome.webp" width="1600" height="1200" alt="珊瑚礁上亮着暖灯的玻璃穹顶观测站，发光水母和黄色潜水器在周围漂游" style="object-position:50% 38%"></span>
-      <div class="cap"><h2>玻璃穹顶深海观测站与珊瑚礁<svg class="go" width="26" height="26" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></h2><p>穹顶里亮着暖灯，水母在窗外一张一合。点一下黄色潜水器，开关它的探照灯。</p></div>
+      <span class="pic"><img src="shots/small/winter-coast.webp" width="800" height="600" alt="冬日海边的踏切，蓝白电车正驶过，远处是富士山" style="object-position:50% 50%"><span class="note">按响踏切，栏杆落下，电车贴着海面开过去。长椅上的热红茶还没凉。</span></span>
+      <h2>海风<wbr>与冬日暖阳的<wbr>沿海列车</h2>
     </a>
 </main>
+</div>
 </body>
 </html>
