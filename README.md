@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有七个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有八个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有七个场景，从主页（�
 | 樱花飞舞的坡道与小镇书屋 (Cherry Blossom Slope & Bookstore) | `sakura-slope/` | `/sakura-slope/` |
 | 海风悬崖上的红顶面包房与灯塔 (Cliffside Bakery & Lighthouse) | `cliff-bakery/` | `/cliff-bakery/` |
 | 森林树屋与发光蘑菇溪谷 (Forest Treehouse & Creek) | `forest-treehouse/` | `/forest-treehouse/` |
+| 红叶露天温泉与木质旅馆 (Autumn Onsen & Maple Courtyard) | `autumn-onsen/` | `/autumn-onsen/` |
 
 ## 运行
 
@@ -32,12 +33,13 @@ npm run css:coast    # 冬日海岸场景
 npm run css:sakura   # 樱花坡道场景
 npm run css:cliff    # 悬崖面包房场景
 npm run css:forest   # 森林树屋场景
+npm run css:onsen    # 红叶温泉场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：七个场景的截图
+- `shots/`：八个场景的截图
 
 ## 夏日电车与向日葵车站
 
@@ -135,3 +137,18 @@ npm run css:forest   # 森林树屋场景
 - `js/audio.js`：合成溪水、林风、鸟鸣、虫声与蘑菇铃音
 
 点击蘑菇会呼吸发光，并把光传给附近的蘑菇。快捷键：`G` 唤醒全部蘑菇，`1` 到 `4` 切换视角。
+
+## 红叶露天温泉与木质旅馆
+
+- `js/main.js`：渲染、三种时间氛围、相机、点击互动与面板
+- `js/core.js`：赛璐璐材质（含红叶透光、灯火照明）、描边、着色器防 NaN 函数
+- `js/land.js`：浮岛地形、浴池围石与卵石、踏石、芒草、小菊、地上的落叶
+- `js/pool.js`：温泉水面、涟漪、汤口、柚子、漂浮红叶、木桶与水豚
+- `js/maple.js`：六棵枫树与修剪过的灌木
+- `js/inn.js`：旅馆、瓦顶、障子、暖帘、缘侧、热茶、汤桶、石灯笼、竹篱、地灯
+- `js/shishi.js`：竹制水笕（添水）的倾倒与回弹动画
+- `js/sky.js`：天空、夕阳、月与星、层层红叶远山
+- `js/fx.js`：热雾、茶烟、飘落的枫叶、光束、水花
+- `js/audio.js`：合成流水、秋风、鸟鸣、虫声、竹筒敲石与滴水声
+
+点击竹筒会倒水并激起涟漪；水面、水豚、暖帘、热茶、灯笼等也有回应。快捷键：`K` 敲竹筒，`1` 到 `4` 切换视角。

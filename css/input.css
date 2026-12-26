@@ -12,10 +12,7 @@ h1, h2 { font-family: "ZCOOL KuaiLe", "Yuanti SC", "YouYuan", "PingFang SC", "Mi
   .cap p { @apply m-0 mt-2 text-[15px] leading-[1.7] max-w-[27em]; text-wrap: pretty; }
   .go { @apply inline-block align-[-5px] ml-2; transition: transform .3s; }
 }
-/* 首张加宽：占两列，画面与同排等高（两列图宽 + 间距） */
-@media (min-width: 640px) { .wide { grid-column: span 2; } }
-@media (min-width: 640px) and (max-width: 1279px) { .wide .pic { aspect-ratio: 16 / 9; } }
-@media (min-width: 1280px) { .wide .pic { aspect-ratio: auto; height: calc((100vw - 140px) / 4 * .75); } .cap h2 { font-size: 22px; } .go { width: 22px; height: 22px; } }
+@media (min-width: 1280px) { .cap h2 { font-size: 22px; } .go { width: 22px; height: 22px; } }
 @media (min-width: 1680px) { .cap h2 { font-size: 27px; } }
 @media (hover: hover) { .card:hover .go { transform: translateX(6px); } .card:hover img { transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .pic img, .go { transition: none !important; } }
