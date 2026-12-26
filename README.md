@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有六个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有七个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有六个场景，从主页（�
 | 海风与冬日暖阳的沿海列车 (Winter Sea & Coastal Train) | `winter-coast/` | `/winter-coast/` |
 | 樱花飞舞的坡道与小镇书屋 (Cherry Blossom Slope & Bookstore) | `sakura-slope/` | `/sakura-slope/` |
 | 海风悬崖上的红顶面包房与灯塔 (Cliffside Bakery & Lighthouse) | `cliff-bakery/` | `/cliff-bakery/` |
+| 森林树屋与发光蘑菇溪谷 (Forest Treehouse & Creek) | `forest-treehouse/` | `/forest-treehouse/` |
 
 ## 运行
 
@@ -30,12 +31,13 @@ npm run css:shop     # 杂货铺场景
 npm run css:coast    # 冬日海岸场景
 npm run css:sakura   # 樱花坡道场景
 npm run css:cliff    # 悬崖面包房场景
+npm run css:forest   # 森林树屋场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：六个场景的截图
+- `shots/`：七个场景的截图
 
 ## 夏日电车与向日葵车站
 
@@ -118,3 +120,18 @@ npm run css:cliff    # 悬崖面包房场景
 - `js/audio.js`：合成海浪、海风、海鸥与铃声
 
 点击灯塔开关光束；门、单车、黑猫、烟囱、帆船等也有回应。快捷键：`L` 开关灯塔，`1` 到 `4` 切换视角。
+
+## 森林树屋与发光蘑菇溪谷
+
+- `js/main.js`：渲染、三种林间光影、相机、点击互动与面板
+- `js/core.js`：赛璐璐材质（含林间光斑、蘑菇照明）、描边、着色器防 NaN 函数
+- `js/land.js`：浮岛地形、溪床、岩底、卵石小径、苔藓、蕨类与花草
+- `js/creek.js`：透明溪水与焦散、瀑布、发光小鱼、漂流落叶
+- `js/tree.js`：古树、盘根、树冠、垂藤、小树与灌木
+- `js/house.js`：树屋、木梯、挂灯、青苔木桥、秋千、猫头鹰、信箱
+- `js/mushrooms.js`：发光蘑菇丛与呼吸动画
+- `js/sky.js`：天色与远处的层层森林
+- `js/fx.js`：丁达尔光束、落叶、孢子、萤火虫、薄雾、炊烟
+- `js/audio.js`：合成溪水、林风、鸟鸣、虫声与蘑菇铃音
+
+点击蘑菇会呼吸发光，并把光传给附近的蘑菇。快捷键：`G` 唤醒全部蘑菇，`1` 到 `4` 切换视角。

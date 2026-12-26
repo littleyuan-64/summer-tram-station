@@ -1,0 +1,17 @@
+// WebAudio 合成：溪水、林风、鸟鸣、夏夜虫声、猫头鹰与蘑菇的铃音
+let ac, out, brook, lowG, runG, on = true, level = .4, night = 0, nbuf, dropAt = 0, birdAt = 1.5, bugAt = 0, owlAt = 6;
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760];
+const gain = v => { const g = ac.createGain(); g.gain.value = v; return g; }, filt = (t, f, q = .7) => { const x = ac.createBiquadFilter(); x.type = t; x.frequency.value = f; x.Q.value = q; return x; };
+const loop = () => { const s = ac.createBufferSource(); s.buffer = nbuf; s.loop = true; s.start(); return s; };
+export const audio = {
+  start() { if (ac) { ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); out = gain(on ? .8 : 0); out.connect(ac.destination); nbuf = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    lowG = gain(.030); loop().connect(filt('lowpass', 380)).connect(lowG).connect(out); brook = gain(.022); loop().connect(filt('bandpass', 1150, .9)).connect(brook).connect(out); runG = gain(0); loop().connect(filt('bandpass', 620, .5)).connect(runG).connect(out); },
+  mute(v) { on = !v; if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .08); },
+  tone(f, a, d, v, type = 'sine', at = 0, f2) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = gain(0); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05); },
+  mush(i, v = .05, at = 0) { const f = SCALE[i % 10]; this.tone(f, .012, 2.2, v, 'sine', at); this.tone(f * 2.003, .01, 1.3, v * .35, 'sine', at); this.tone(f * 1.5, .03, 2.6, v * .22, 'sine', at + .06); },
+  knock() { for (const t of [0, .17]) { this.tone(210, .002, .11, .2, 'triangle', t); this.tone(96, .002, .13, .2, 'sine', t); } }, creak() { this.tone(170, .05, .4, .05, 'triangle', 0, 240); this.tone(250, .05, .35, .035, 'triangle', .42, 165); }, plop() { this.tone(420, .004, .16, .11, 'sine', 0, 1150); this.tone(560, .004, .13, .07, 'sine', .13, 1500); },
+  hoot(v = .09) { this.tone(392, .05, .3, v, 'sine', 0, 370); this.tone(370, .06, .75, v, 'sine', .46, 340); }, soft() { this.tone(659, .01, .8, .045); this.tone(880, .01, 1, .03, 'sine', .08); }, wind(v) { level = v; }, night(v) { night = v; },
+  bird(v) { const b = 2200 + Math.random() * 1500, n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) this.tone(b * (1 + (i % 2) * .16), .012, .12, v, 'sine', i * .15, b * (1.22 - (i % 3) * .16)); },
+  update() { if (!ac || !on) return; const t = ac.currentTime; runG.gain.setTargetAtTime(.004 + level * (.045 + .03 * Math.sin(t * .6) + .015 * Math.sin(t * 1.7)), t, .3); brook.gain.setTargetAtTime(.020 + .006 * Math.sin(t * 2.3) + .004 * Math.sin(t * 5.1), t, .15);
+    if (t > dropAt) { const f = 500 + Math.random() * 900; this.tone(f, .004, .07, .012, 'sine', 0, f * 1.6); dropAt = t + .08 + Math.random() * .5; } if (night < .5 && t > birdAt) { this.bird(.008 + Math.random() * .012); birdAt = t + 1.6 + Math.random() * 4.5; } if (night > .5) { if (t > bugAt) { for (let i = 0; i < 5; i++) this.tone(4300, .006, .045, .006, 'sine', i * .062); bugAt = t + .75 + Math.random() * .5; } if (t > owlAt) { this.hoot(.018); owlAt = t + 12 + Math.random() * 14; } } },
+};

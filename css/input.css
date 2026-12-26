@@ -6,20 +6,16 @@ h1, h2 { font-family: "ZCOOL KuaiLe", "Yuanti SC", "YouYuan", "PingFang SC", "Mi
   .card { @apply flex flex-col text-ink no-underline min-w-0 rounded-2xl; }
   .card:focus-visible { @apply outline outline-[3px] outline-offset-4 outline-ink; }
   .pic { @apply block relative overflow-hidden rounded-2xl aspect-[4/3]; }
-  .pic img { @apply absolute inset-0 w-full h-full object-cover; }
+  .pic img { @apply absolute inset-0 w-full h-full object-cover; transition: transform .7s cubic-bezier(.22, .8, .25, 1); }
   .cap { @apply block pt-4; }
   .cap h2 { @apply m-0 font-normal text-[25px] leading-[1.25]; }
   .cap p { @apply m-0 mt-2 text-[15px] leading-[1.7] max-w-[27em]; text-wrap: pretty; }
   .go { @apply inline-block align-[-5px] ml-2; transition: transform .3s; }
 }
-/* 桌面：六张竖幅并排，指到哪张哪张展开；文字宽度按收窄后的卡片固定，不会重排或相撞 */
-@media (min-width: 1280px) {
-  .card { flex: 1 1 0; transition: flex-grow .6s cubic-bezier(.22, .8, .25, 1); }
-  .pic { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
-  .cap { width: calc((100vw - 140px) / 6.4 - 10px); height: 218px; }
-  .cap h2 { font-size: 20px; } .go { width: 22px; height: 22px; }
-  main:has(.card:hover) .card:hover, main:not(:has(.card:hover)) .card:focus-visible { flex-grow: 1.4; }
-}
-@media (min-width: 1680px) { .cap { height: 180px; } .cap h2 { font-size: 25px; } }
-@media (hover: hover) { .card:hover .go { transform: translateX(6px); } }
-@media (prefers-reduced-motion: reduce) { .card, .go { transition: none !important; } }
+/* 首张加宽：占两列，画面与同排等高（两列图宽 + 间距） */
+@media (min-width: 640px) { .wide { grid-column: span 2; } }
+@media (min-width: 640px) and (max-width: 1279px) { .wide .pic { aspect-ratio: 16 / 9; } }
+@media (min-width: 1280px) { .wide .pic { aspect-ratio: auto; height: calc((100vw - 140px) / 4 * .75); } .cap h2 { font-size: 22px; } .go { width: 22px; height: 22px; } }
+@media (min-width: 1680px) { .cap h2 { font-size: 27px; } }
+@media (hover: hover) { .card:hover .go { transform: translateX(6px); } .card:hover img { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .pic img, .go { transition: none !important; } }
