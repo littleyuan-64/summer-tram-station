@@ -33,7 +33,7 @@ const skinTex = (() => {
 })();
 
 // ---------- 全局 uniform（所有材质共用同一份引用） ----------
-export const NL = 7, NP = 11, ALT = .10, DIP = Math.sqrt(1 - 1 / ((1 + ALT) ** 2)); // 轨道高度（地球半径=1）与地平俯角的正弦
+export const NL = 8, NP = 11, ALT = .10, DIP = Math.sqrt(1 - 1 / ((1 + ALT) ** 2)); // 轨道高度（地球半径=1）与地平俯角的正弦
 export const U = {
   uR: num(0), uPx: num(1), uN: { value: noiseTex }, uP: { value: skinTex }, uSun: vec(0, 0, -1), uKeyD: vec(0, 1, 0), uKeyC: col('#fff'), uEarthC: col('#000'), uLimbC: col('#000'), uWin: num(0),
   uAsm: { value: Array.from({ length: NP }, () => new THREE.Vector4(0, 0, 0, 0)) }, // 组装动画：每个分段的偏移与隐藏标记
