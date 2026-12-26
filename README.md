@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有九个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有十个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有九个场景，从主页（�
 | 森林树屋与发光蘑菇溪谷 (Forest Treehouse & Creek) | `forest-treehouse/` | `/forest-treehouse/` |
 | 红叶露天温泉与木质旅馆 (Autumn Onsen & Maple Courtyard) | `autumn-onsen/` | `/autumn-onsen/` |
 | 向阳花房与猫的午后咖啡角 (Sunny Conservatory & Cat Cafe) | `sunny-conservatory/` | `/sunny-conservatory/` |
+| 深海暴风雨中的航母甲板 (Stormy Carrier Flight Deck) | `carrier-deck/` | `/carrier-deck/` |
 
 ## 运行
 
@@ -36,12 +37,13 @@ npm run css:cliff    # 悬崖面包房场景
 npm run css:forest   # 森林树屋场景
 npm run css:onsen    # 红叶温泉场景
 npm run css:sunny    # 向阳花房场景
+npm run css:deck     # 航母甲板场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：九个场景的截图
+- `shots/`：十个场景的截图
 
 ## 夏日电车与向日葵车站
 
@@ -168,3 +170,17 @@ npm run css:sunny    # 向阳花房场景
 - `js/audio.js`：合成鸟鸣、呼噜、杯碟声与八音盒
 
 点击橘猫会摇尾巴或伸懒腰；咖啡、蛋糕、吊灯、藤蔓、各种盆栽等也有回应。快捷键：`C` 摸摸猫，`1` 到 `4` 切换视角。
+
+## 深海暴风雨中的航母甲板
+
+- `js/main.js`：渲染、三种海况、甲板平面反射、弹射流程、相机与面板
+- `js/core.js`：湿钢材质（雨痕、积水、涟漪、局部灯光）、噪声贴图、着色器防 NaN 函数、几何批处理
+- `js/sky.js`：暴风云、地平线光隙、闪电
+- `js/sea.js`：六组 Gerstner 波叠加的海面、泡沫、舰体白浪与尾流
+- `js/ship.js`：飞行甲板与标线、弹射轨道、挡焰板、升降机、剖开的机库、甲板人员、三色引导灯
+- `js/island.js`：舰岛、管制塔暖窗、旋转雷达、桅杆信号灯
+- `js/jet.js`：折线机身战机、折叠外翼、加力尾焰
+- `js/fx.js`：灯光倒影、暴雨、水花、舷侧浪花、弹射蒸汽与热浪
+- `js/audio.js`：合成风雨、雷声、发动机与弹射音效
+
+点击战机会升起挡焰板、点燃加力并弹射升空，随后升降机送上下一架；塔台、挡焰板、机库也有回应。快捷键：`F` 弹射起飞，`1` 到 `4` 切换视角。
