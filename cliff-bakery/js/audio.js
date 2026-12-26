@@ -1,0 +1,16 @@
+// WebAudio 合成：海浪、海风、海鸥、门铃、单车铃、猫叫与灯塔开关
+let ac, out, seaG, lowG, runG, on = true, level = .5, waveAt = 0, gullAt = 2, nbuf;
+const gain = v => { const g = ac.createGain(); g.gain.value = v; return g; }, filt = (t, f, q = .7) => { const x = ac.createBiquadFilter(); x.type = t; x.frequency.value = f; x.Q.value = q; return x; };
+const loop = () => { const s = ac.createBufferSource(); s.buffer = nbuf; s.loop = true; s.start(); return s; };
+export const audio = {
+  start() { if (ac) { ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); out = gain(on ? .8 : 0); out.connect(ac.destination); nbuf = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    lowG = gain(.05); loop().connect(filt('lowpass', 420)).connect(lowG).connect(out); seaG = gain(.004); loop().connect(filt('bandpass', 1500, .5)).connect(seaG).connect(out); runG = gain(0); loop().connect(filt('bandpass', 520, .6)).connect(runG).connect(out); },
+  mute(v) { on = !v; if (ac) out.gain.setTargetAtTime(on ? .8 : 0, ac.currentTime, .08); },
+  tone(f, a, d, v, type = 'sine', at = 0, f2) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = gain(0); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(out); o.start(t); o.stop(t + d + .05); },
+  bell() { for (const [f, v] of [[1568, .05], [2093, .03], [3136, .016]]) this.tone(f, .003, 1.6, v); this.tone(1318, .003, 1.4, .03, 'sine', .16); },
+  ring() { for (let i = 0; i < 7; i++) this.tone(i % 2 ? 2350 : 2650, .002, .16, .028, 'triangle', i * .055); }, clunk(on) { this.tone(140, .003, .16, .16, 'triangle'); this.tone(on ? 330 : 440, .02, .9, .05, 'sine', .08, on ? 660 : 220); },
+  meow() { if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = gain(0), f = filt('bandpass', 1100, 1.6); o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.linearRampToValueAtTime(760, t + .16); o.frequency.linearRampToValueAtTime(430, t + .6); f.frequency.setValueAtTime(800, t); f.frequency.linearRampToValueAtTime(1700, t + .2); f.frequency.linearRampToValueAtTime(700, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + .66); o.connect(f).connect(g).connect(out); o.start(t); o.stop(t + .7); },
+  soft() { this.tone(659, .01, .8, .045); this.tone(880, .01, 1, .03, 'sine', .08); }, wind(v) { level = v; },
+  gull(v = .02) { for (let i = 0; i < 3; i++) this.tone(1350, .03, .26, v * (1 - i * .2), 'triangle', i * .32, 900); },
+  update() { if (!ac || !on) return; const t = ac.currentTime; runG.gain.setTargetAtTime(.01 + level * (.05 + .035 * Math.sin(t * .7) + .02 * Math.sin(t * 1.7)), t, .3); if (t > waveAt) { const L = 3.4 + Math.random() * 1.8, v = .006 + level * .04; seaG.gain.cancelScheduledValues(t); seaG.gain.setTargetAtTime(v, t, .7); seaG.gain.setTargetAtTime(.003, t + 1.5, 1.1); waveAt = t + L / (.7 + level * .6); } if (t > gullAt) { this.gull(.006 + Math.random() * .009); gullAt = t + 5 + Math.random() * 9; } },
+};
