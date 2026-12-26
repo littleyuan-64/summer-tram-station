@@ -1,0 +1,64 @@
+// 阳光房：白色细金属框、玻璃、人字拼木地板、矮墙与窗台；外圈的小草地、木托盘与桌面
+import * as THREE from 'three';
+import { U, NOISE, Batch, Tri, toon, solid, shaderMat, mat4, rr, rnd, pick, canvasTex, noise2 } from './core.js';
+const C = s => new THREE.Color(s), HP = Math.PI / 2;
+export const X = 5, Z = 4, EAVE = 4.6, RIDGE = 6.45, SILL = .86;
+export const roofY = z => RIDGE - Math.abs(z) * (RIDGE - EAVE) / Z;
+export const GL = { tint: { value: C('#dff2ee') }, k: { value: 1 } };
+const FR = '#fffaf0', FR2 = '#f3ead8', WAIN = '#f5e8cf', WAIN2 = '#e7d5b4', OAK = '#c9975f', OAK2 = '#deb480', WAL = '#8d5f40';
+
+/** 人字拼地板 */
+function floorTex(low) {
+  const k = low ? 96 : 150; return canvasTex(2 * X * k, 2 * Z * k, (x, W, H) => {
+    x.fillStyle = '#b98b5a'; x.fillRect(0, 0, W, H); x.save(); x.translate(W / 2, H / 2); x.rotate(Math.PI / 4); const w = .235 * k, n = 5, R = 34;
+    const plank = (a, b, cw, ch) => { const h = [33, 35, 32, 36, 34][Math.floor(rnd() * 5)], L = rr(70, 80), g = ch > cw ? x.createLinearGradient(a, 0, a + cw, 0) : x.createLinearGradient(0, b, 0, b + ch); g.addColorStop(0, `hsl(${h},50%,${L + 3}%)`); g.addColorStop(1, `hsl(${h},50%,${L - 2}%)`); x.fillStyle = g; x.fillRect(a + 1, b + 1, cw - 2, ch - 2); x.strokeStyle = `hsla(${h - 5},45%,${L - 17}%,.38)`; x.lineWidth = k / 110; for (let i = 0; i < 3; i++) { const u = rr(.15, .85), d = rr(-3, 3); x.beginPath(); if (ch > cw) { x.moveTo(a + cw * u, b + 4); x.quadraticCurveTo(a + cw * u + d, b + ch / 2, a + cw * u, b + ch - 4); } else { x.moveTo(a + 4, b + ch * u); x.quadraticCurveTo(a + cw / 2, b + ch * u + d, a + cw - 4, b + ch * u); } x.stroke(); } };
+    for (let i = -R * 2; i < R * 2; i++) for (let m = -5; m < 6; m++) { const c = i + 2 * n * m; if (Math.abs(c) < R && Math.abs(i) < R) plank(c * w, i * w, n * w, w); if (Math.abs(c) < R && Math.abs(i - n) < R) plank(c * w, (i - 2 * n + 1) * w, w, n * w); }
+    x.restore(); x.strokeStyle = '#a9794a'; x.lineWidth = .14 * k; x.strokeRect(0, 0, W, H);
+  });
+}
+
+export function buildRoom(scene, low) {
+  const wall = new Batch(), post = new Batch(), thin = new Batch();
+  // ---------- 桌面与木托盘 ----------
+  { const tex = canvasTex(1024, 1024, (x, W) => { for (let i = 0; i < 8; i++) { x.fillStyle = ['#ecdcc2', '#e7d4b6', '#f0e2ca', '#e9d8bc'][i % 4]; x.fillRect(0, i * 128, W, 128); x.fillStyle = 'rgba(150,108,66,.35)'; x.fillRect(0, i * 128, W, 2); for (let k = 0; k < 9; k++) { x.strokeStyle = `rgba(170,124,78,${rr(.05, .16)})`; x.lineWidth = rr(1, 3); const y = i * 128 + rr(6, 122); x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(300, y + rr(-9, 9), 700, y + rr(-9, 9), W, y); x.stroke(); } } }); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2.4, 2.4);
+    const m = new THREE.Mesh(new THREE.CircleGeometry(11.2, 96), toon({ map: tex }, { rim: 0 })); m.rotation.x = -HP; m.position.y = -1.15; m.receiveShadow = true; scene.add(m); wall.add(new THREE.LatheGeometry([[10.9, -.75], [11.3, -.66], [11.42, -.38], [11.36, -.1], [11.2, 0], [11.1, -.004]].map(p => new THREE.Vector2(...p)), 96), '#d9b58a', mat4(0, -1.15, 0));
+    const rrect = (w, d, r, h, y, c) => { const s = new THREE.Shape(); s.moveTo(-w + r, -d); s.lineTo(w - r, -d); s.quadraticCurveTo(w, -d, w, -d + r); s.lineTo(w, d - r); s.quadraticCurveTo(w, d, w - r, d); s.lineTo(-w + r, d); s.quadraticCurveTo(-w, d, -w, d - r); s.lineTo(-w, -d + r); s.quadraticCurveTo(-w, -d, -w + r, -d); const g = new THREE.ExtrudeGeometry(s, { depth: h - .08, bevelEnabled: true, bevelSize: .05, bevelThickness: .04, bevelSegments: 2, curveSegments: 8 }); g.rotateX(-HP); wall.add(g, c, mat4(0, y + .04, 0)); };
+    rrect(6.85, 5.75, .9, .72, -1.15, WAL); rrect(6.68, 5.58, .8, .16, -.47, '#a5744d'); rrect(6.5, 5.4, .72, .08, -.36, '#8fae5e'); }
+  // 砖砌的房基与前门踏步
+  wall.box(2 * X + .5, .3, 2 * Z + .5, 0, -.16, 0, '#d9b896'); for (let i = 0; i < 30; i++) for (const s of [-1, 1]) wall.box(.32, .2, .05, -5.05 + i * .348, -.14, s * (Z + .26), pick(['#d99f7c', '#cf9070', '#e2b08c', '#d6a583'])); for (let i = 0; i < 24; i++) for (const s of [-1, 1]) wall.box(.05, .2, .32, s * (X + .26), -.14, -4.02 + i * .35, pick(['#d99f7c', '#cf9070', '#e2b08c', '#d6a583'])); wall.box(2.2, .14, .55, .2, -.2, Z + .5, '#e8dcc6');
+  // ---------- 地板 ----------
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * X, 2 * Z), toon({ map: floorTex(low) }, { rim: 0, mg: 1 })); m.rotation.x = -HP; m.receiveShadow = true; m.position.y = .004; scene.add(m); wall.box(2 * X + .3, .03, 2 * Z + .3, 0, -.017, 0, OAK); }
+  // ---------- 矮护墙与窗台 ----------
+  const wainX = (z, s) => { wall.box(2 * X, SILL, .14, 0, SILL / 2, z, WAIN); for (let i = 0; i < 8; i++) for (const f of [1, -1]) { const x = -4.375 + i * 1.25; wall.box(1.0, .5, .02, x, .44, z + f * .075, WAIN2); wall.box(.9, .4, .02, x, .44, z + f * .085, WAIN); } wall.box(2 * X + .1, .07, .42, 0, SILL + .02, z + s * .1, OAK2); wall.box(2 * X, .1, .17, 0, .06, z, WAIN2); }, wainZ = (x, z0, z1, s) => { const L = z1 - z0, c = (z0 + z1) / 2, n = Math.round(L / 1.15); wall.box(.14, SILL, L, x, SILL / 2, c, WAIN); for (let i = 0; i < n; i++) for (const f of [1, -1]) { const z = z0 + (i + .5) * L / n; wall.box(.02, .5, L / n - .24, x + f * .075, .44, z, WAIN2); wall.box(.02, .4, L / n - .34, x + f * .085, .44, z, WAIN); } wall.box(.42, .07, L, x + s * .1, SILL + .02, c, OAK2); wall.box(.17, .1, L, x, .06, c, WAIN2); };
+  wainX(-Z, 1); wainZ(-X, -Z, Z, 1); wainZ(X, -Z, 1.1, -1); wainZ(X, 2.7, Z, -1);
+  // ---------- 金属骨架 ----------
+  const P = (w, h, d, x, y, z) => post.box(w, h, d, x, y, z, FR), T = (w, h, d, x, y, z, a, b, c) => thin.box(w, h, d, x, y, z, FR, a, b, c);
+  for (const x of [-X, X]) for (const z of [-Z, Z]) P(.15, EAVE, .15, x, EAVE / 2, z); for (const x of [-2.5, 0, 2.5]) P(.1, EAVE, .1, x, EAVE / 2, -Z); for (const x of [-X, X]) P(.1, roofY(0), .1, x, roofY(0) / 2, 0); P(.1, EAVE - .1, .1, X, EAVE / 2, 1.1); P(.1, EAVE - .1, .1, X, EAVE / 2, 2.7);
+  for (const z of [-Z, Z]) { P(2 * X + .2, .16, .16, 0, EAVE, z); P(2 * X + .5, .06, .2, 0, EAVE - .1, z * 1.045); } for (const x of [-X, X]) P(.13, .13, 2 * Z, x, EAVE, 0); P(2 * X + .3, .14, .14, 0, RIDGE, 0);
+  // 后墙、侧墙的细窗格与拱形气窗
+  const TR = 3.35, t = .05; for (let i = 1; i < 8; i += 2) T(t, EAVE - SILL, t, -X + i * 1.25, (EAVE + SILL) / 2, -Z); for (const y of [1.98, TR]) T(2 * X, t, t, 0, y, -Z);
+  for (const x of [-X, X]) { for (const z of [-3, -2, -1, 1, 2, 3]) if (!(x > 0 && (z === 2 || z === 1))) T(t, (Math.abs(z) < 4 ? roofY(z) : EAVE) - SILL, t, x, (roofY(z) + SILL) / 2, z); for (const y of [1.98, TR]) if (x < 0) T(t, t, 2 * Z, x, y, 0); else { T(t, t, 5.1, x, y, -1.45); T(t, t, 1.3, x, y, 3.35); } T(t, t, 5.2, x, 5.25, 0); }
+  T(t, t, 1.6, X, TR, 1.9); for (let i = 0; i < 4; i++) thin.add(new THREE.TorusGeometry(1.12, .03, 5, 24, Math.PI), FR, mat4(-3.75 + i * 2.5, TR, -Z, 0, 0, 0, 1, .92, 1)); for (const x of [-X, X]) for (const z of [-2, 2]) thin.add(new THREE.TorusGeometry(.9, .03, 5, 20, Math.PI), FR, mat4(x, TR, z, 0, HP, 0, 1, 1, 1));
+  // 玻璃屋顶
+  const SL = Math.hypot(Z, RIDGE - EAVE), A = Math.atan2(RIDGE - EAVE, Z); for (const s of [-1, 1]) { for (let i = 0; i <= 8; i++) { const b = i % 2 ? thin : post, w = i % 2 ? .05 : .085; b.box(w, w * 1.2, SL, -X + i * 1.25, (EAVE + RIDGE) / 2, s * Z / 2, FR, s * A); } for (const u of [.25, .5, .75]) T(2 * X, t, t, 0, roofY(Z * u), s * Z * u, s * A); }
+  // 屋脊的卷草小饰与风向猫
+  for (let i = 0; i <= 20; i++) thin.add(new THREE.TorusGeometry(.13, .017, 5, 12, Math.PI), FR, mat4(-X + .25 + i * .475, RIDGE + .07, 0)); for (const x of [-X, X]) { post.cyl(.02, .05, .5, x, RIDGE + .3, 0, FR, 8); post.sph(.08, x, RIDGE + .5, 0, FR, 1, 1, 1, 10); }
+  // 打开的侧门
+  { const D = new THREE.Matrix4().makeTranslation(X + .02, 0, 1.15).multiply(mat4(0, 0, 0, 0, 1.12, 0)), b = post; b.base = D; thin.base = D; for (const z of [.05, 1.45]) b.box(.07, 3.2, .09, 0, 1.62, z, FR); for (const y of [.09, 1.05, 3.18]) b.box(.07, .11, 1.45, 0, y, .75, FR); b.box(.05, .9, 1.35, 0, .55, .75, FR2); T(.035, 2.1, .04, 0, 2.1, .75); T(.035, .04, 1.4, 0, 2.1, .75); b.sph(.055, -.08, 1.3, 1.36, '#c9a45c', 1, 1, 1, 10); b.sph(.055, .08, 1.3, 1.36, '#c9a45c', 1, 1, 1, 10); b.base = null; thin.base = null; }
+  scene.add(wall.build(), post.build({ mat: toon({ vertexColors: true }, { mg: 1, rim: .05 }) }), thin.build({ outline: false, mat: toon({ vertexColors: true }, { mg: 1, rim: .05 }) }));
+
+  // ---------- 玻璃 ----------
+  { const q = new Tri(), pane = (a, b, c, d, n) => q.quad(a, b, c, d, n); pane([-X, SILL, -Z], [X, SILL, -Z], [X, EAVE, -Z], [-X, EAVE, -Z], [0, 0, -1]); for (const x of [-X, X]) { const n = [Math.sign(x), 0, 0]; if (x < 0) pane([x, SILL, -Z], [x, SILL, Z], [x, EAVE, Z], [x, EAVE, -Z], n); else { pane([x, SILL, -Z], [x, SILL, 1.1], [x, EAVE, 1.1], [x, EAVE, -Z], n); pane([x, SILL, 2.7], [x, SILL, Z], [x, EAVE, Z], [x, EAVE, 2.7], n); pane([x, TR, 1.1], [x, TR, 2.7], [x, EAVE, 2.7], [x, EAVE, 1.1], n); } pane([x, EAVE, -Z], [x, EAVE, Z], [x, RIDGE, 0], [x, RIDGE, 0], n); } for (const s of [-1, 1]) pane([-X, EAVE, s * Z], [X, EAVE, s * Z], [X, RIDGE, 0], [-X, RIDGE, 0], [0, Math.cos(A), s * Math.sin(A)]);
+    const m = new THREE.Mesh(q.geo(), shaderMat({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, ...GL }, vertexShader: `varying vec3 w,n;void main(){w=position;n=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `varying vec3 w,n;uniform vec3 tint,uSunC,uSun;uniform float k;${NOISE}
+      void main(){vec3 V=nz(cameraPosition-w),N=nz(n);if(dot(V,N)<0.)N=-N;float fr=pw(1.-max(dot(V,N),0.),3.5);vec3 a=abs(N);vec2 p=a.x>.7?w.zy:w.xy+vec2(0.,w.z*.4);
+       vec2 c=floor(p/vec2(1.25,1.2)),f=fract(p/vec2(1.25,1.2));float h=h21(c+N.xz*7.+3.);float d=f.x+f.y*.8+dot(V.xz,vec2(1.2,-.9));float s=(ss(.0,.04,fract(d*.55+h))*ss(.20,.16,fract(d*.55+h))+.6*ss(.0,.02,fract(d*.55+h)-.24)*ss(.05,.03,fract(d*.55+h)-.24))*step(.45,h);
+       vec3 R=reflect(-V,N);float g=pw(max(dot(R,nz(uSun)),0.),40.);gl_FragColor=vec4(mix(tint,vec3(1.),s*.5+g*.5)+uSunC*g*.3,(.035+fr*.26+s*.10+g*.4)*k);}` })); m.renderOrder = 8; m.frustumCulled = false; scene.add(m); }
+
+  // ---------- 屋外一圈小花草 ----------
+  { const q = low ? .5 : 1, ring = () => { for (;;) { const x = rr(-6.4, 6.4), z = rr(-5.3, 5.3); if ((Math.abs(x) > 5.4 || Math.abs(z) > 4.35) && !(Math.abs(x) > 5.9 && Math.abs(z) > 4.8 && Math.hypot(Math.abs(x) - 5.9, Math.abs(z) - 4.8) > .5) && !(z > 4 && x > -1.1 && x < 1.5) && !(x > 5 && z > 1.1 && z < 2.7)) return [x, z]; } };
+    const T3 = new Tri(), a = C('#a7bd74'), w = C('#ffffff'); for (let i = 0; i < 6; i++) { const t2 = i * 2.4, r = rr(.02, .08), x = Math.cos(t2) * r, z = Math.sin(t2) * r, h = rr(.12, .26), c = Math.cos(t2 * 1.7) * .02, s = Math.sin(t2 * 1.7) * .02; T3.v([x - c, 0, z - s], [0, 1, .1], a); T3.v([x + c, 0, z + s], [0, 1, .1], a); T3.v([x + Math.cos(t2) * .08, h, z + Math.sin(t2) * .08], [0, 1, .1], w); }
+    const put = (g, n, cols, s0, s1, o, f = ring) => { const m = new THREE.InstancedMesh(g, toon({ vertexColors: true, side: THREE.DoubleSide }, { soft: 1, rim: 0, ...o }), n), c = new THREE.Color(); for (let i = 0; i < n; i++) { const [x, z] = f(); m.setMatrixAt(i, mat4(x, -.29, z, 0, rr(0, 6.3), 0, rr(s0, s1))); m.setColorAt(i, c.set(pick(cols))); } m.receiveShadow = true; m.frustumCulled = false; scene.add(m); };
+    put(T3.geo(), Math.round(2600 * q), ['#9cc062', '#8ab558', '#b2cc72', '#a4c468'], .8, 1.5, { wind: 1.2 });
+    const fl = (stem, col, r, k, spike) => { const t4 = new Tri(), G = C('#7fa552'), F = C(col); t4.quad([-.008, 0, 0], [.008, 0, 0], [.008, stem, 0], [-.008, stem, 0], [0, .6, 1], undefined, undefined, undefined, G); if (spike) for (let i = 0; i < 9; i++) { const y = stem * (.55 + i * .06), e = r * (1 - i / 13), an = i * 2.1, c = Math.cos(an) * e, s = Math.sin(an) * e; t4.quad([-c, y, -s], [c, y - .01, s], [c * .5, y + .06, s * .5], [-c * .5, y + .06, -s * .5], [0, .8, .5], undefined, undefined, undefined, F); } else for (let i = 0; i < k; i++) { const an = i / k * 6.283, e = 2.4 / k, p = (q2, u, y) => [Math.cos(u) * q2, stem + y, Math.sin(u) * q2]; t4.quad([0, stem, 0], p(r * .7, an - e, .015), p(r, an, .02), p(r * .7, an + e, .015), [0, 1, .2], undefined, undefined, undefined, F); t4.v([0, stem + .03, 0], [0, 1, 0], C('#f6c145')); t4.v(p(r * .33, an, .025), [0, 1, 0], C('#f6c145')); t4.v(p(r * .33, an + 6.283 / k, .025), [0, 1, 0], C('#f6c145')); } return t4.geo(); };
+    const cl = (pts, s) => () => { const p = pick(pts); return [p[0] + rr(-s, s), p[1] + rr(-s * .4, s * .4)]; }; put(fl(.5, '#a99be0', .045, 0, 1), Math.round(330 * q), ['#ffffff', '#e4d8ff', '#ffe6fa'], .8, 1.25, { wind: .7 }, cl([[-4, 4.85], [-2.4, 4.9], [3.2, 4.9], [5.3, 4.8]], .75)); put(fl(.26, '#fffdf6', .075, 9), Math.round(260 * q), ['#ffffff', '#fff2d8', '#ffdfe6'], .8, 1.3, { wind: 1 }); }
+}

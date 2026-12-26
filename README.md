@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有八个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有九个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有八个场景，从主页（�
 | 海风悬崖上的红顶面包房与灯塔 (Cliffside Bakery & Lighthouse) | `cliff-bakery/` | `/cliff-bakery/` |
 | 森林树屋与发光蘑菇溪谷 (Forest Treehouse & Creek) | `forest-treehouse/` | `/forest-treehouse/` |
 | 红叶露天温泉与木质旅馆 (Autumn Onsen & Maple Courtyard) | `autumn-onsen/` | `/autumn-onsen/` |
+| 向阳花房与猫的午后咖啡角 (Sunny Conservatory & Cat Cafe) | `sunny-conservatory/` | `/sunny-conservatory/` |
 
 ## 运行
 
@@ -34,12 +35,13 @@ npm run css:sakura   # 樱花坡道场景
 npm run css:cliff    # 悬崖面包房场景
 npm run css:forest   # 森林树屋场景
 npm run css:onsen    # 红叶温泉场景
+npm run css:sunny    # 向阳花房场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：八个场景的截图
+- `shots/`：九个场景的截图
 
 ## 夏日电车与向日葵车站
 
@@ -152,3 +154,17 @@ npm run css:onsen    # 红叶温泉场景
 - `js/audio.js`：合成流水、秋风、鸟鸣、虫声、竹筒敲石与滴水声
 
 点击竹筒会倒水并激起涟漪；水面、水豚、暖帘、热茶、灯笼等也有回应。快捷键：`K` 敲竹筒，`1` 到 `4` 切换视角。
+
+## 向阳花房与猫的午后咖啡角
+
+- `js/main.js`：渲染、三种阳光角度、相机、点击互动与面板
+- `js/core.js`：赛璐璐材质、描边、几何批处理、着色器防 NaN 函数、灯光光晕
+- `js/room.js`：白框玻璃花房、人字拼木地板、窗台、玻璃着色器、花房外的草地
+- `js/plants.js`：琴叶榕、龟背竹、棕榈、多肉架、窗台小花、垂吊藤蔓
+- `js/furniture.js`：圆桌与咖啡器具、藤编椅、长椅与针织毛毯、吧台、吊灯、灯串、立牌
+- `js/cat.js`：橘猫的呼吸、摇尾巴、伸懒腰与哈欠
+- `js/sky.js`：虚焦的庭院与散景光斑
+- `js/fx.js`：光柱、金色浮尘、热气、火花
+- `js/audio.js`：合成鸟鸣、呼噜、杯碟声与八音盒
+
+点击橘猫会摇尾巴或伸懒腰；咖啡、蛋糕、吊灯、藤蔓、各种盆栽等也有回应。快捷键：`C` 摸摸猫，`1` 到 `4` 切换视角。

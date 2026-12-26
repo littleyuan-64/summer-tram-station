@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="h-full">
+<head>
+<meta charset="utf-8">
+<title>向阳花房与猫的午后咖啡角</title>
+<meta name="claude:search" content="向阳花房与猫的午后咖啡角：可以自由旋转缩放的 3D 日漫风微缩场景。白框玻璃花房里摆满绿植，圆桌上有手冲咖啡和草莓蛋糕，一只橘猫在窗边长椅上打盹。可切换晨光斜照、午后暖阳与傍晚微醺，调节阳光里的浮尘。An interactive anime-style 3D diorama of a sunny conservatory cat cafe, made with Three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/tailwind.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js"}}</script>
+</head>
+<body class="h-full m-0 overflow-hidden bg-sky text-ink font-sans font-medium">
+<canvas id="gl" class="fixed inset-0 w-full h-full block touch-none cursor-grab active:cursor-grabbing" aria-label="玻璃花房咖啡角的 3D 场景，拖动旋转，滚轮缩放，点击橘猫会摇尾巴或伸懒腰"></canvas>
+
+<header class="fixed left-4 top-4 sm:left-8 sm:top-6 pointer-events-none">
+  <h1 class="text-[38px] sm:text-[56px] leading-[1.12] font-normal m-0">向阳花房与<br>猫的午后咖啡角</h1>
+  <p class="sub mt-1.5 text-[15px] sm:text-base">Sunny Conservatory &amp; Cat Cafe</p>
+  <nav class="mt-3 xl:mt-0 xl:fixed xl:right-8 xl:top-6 flex flex-wrap gap-2" aria-label="主页与其他场景">
+    <a href="../" class="pointer-events-auto inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake"><svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.200L1.800 9.400l1.300 1.500 1-.9V17h4.400v-4.500h3V17h4.400v-7l1 .9 1.300-1.500z"/></svg>回主页</a>
+    <a href="../tram-station/" class="pointer-events-auto hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">夏日车站</a>
+    <a href="../shrine-festival/" class="pointer-events-auto hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">夏夜神社</a>
+    <a href="../corner-shop/" class="pointer-events-auto hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">雨后杂货铺</a>
+    <a href="../winter-coast/" class="pointer-events-auto hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">冬日海岸</a>
+    <a href="../sakura-slope/" class="pointer-events-auto hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">樱花坡道</a>
+    <a href="../cliff-bakery/" class="pointer-events-auto hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">悬崖面包房</a>
+    <a href="../forest-treehouse/" class="pointer-events-auto hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">森林树屋</a>
+    <a href="../autumn-onsen/" class="pointer-events-auto hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-white focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">红叶温泉</a>
+  </nav>
+</header>
+<p id="hint" class="m-0 px-3 py-1 rounded-lg bg-paper/75 text-ink fixed right-8 top-8 xl:top-[82px] text-[14px] pointer-events-none transition-opacity duration-700 hidden md:block">拖动旋转，滚轮缩放，摸一摸橘猫</p>
+<p id="say" role="status" class="brush sub fixed inset-x-4 bottom-[230px] xl:bottom-[150px] text-center text-[26px] pointer-events-none opacity-0"></p>
+
+<section id="panel" aria-label="场景控制" class="fixed left-1/2 -translate-x-1/2 bottom-3 sm:bottom-5 w-[calc(100%-24px)] max-w-[1240px] rounded-2xl bg-paper/95 shadow-[0_10px_36px_rgba(30,80,100,.28)] flex items-end xl:items-center gap-2 px-3 py-2 sm:px-4">
+  <div class="body grid flex-1 min-w-0 grid-cols-2 xl:grid-cols-[336px_minmax(0,1fr)_auto] gap-x-4 gap-y-1 items-center">
+    <div class="col-span-2 xl:col-span-1 flex gap-1" role="group" aria-label="阳光角度">
+      <button class="seg" data-mode="dawn" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4.500 12a5.500 5.500 0 0 1 11 0zM10 2v2.500M3 5.500l1.600 1.600M17 5.500l-1.600 1.600M1.500 12h17M5 16h10"/></svg>晨光斜照</button>
+      <button class="seg" data-mode="noon" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.600" fill="currentColor"/><path d="M10 1.500v2M10 16.500v2M1.500 10h2M16.500 10h2M4 4l1.400 1.400M14.600 14.600L16 16M16 4l-1.400 1.400M5.400 14.600L4 16"/></svg>午后暖阳</button>
+      <button class="seg" data-mode="dusk" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.500v4M4 12.500a6 6 0 0 1 12 0z"/><path d="M8 15.500a2 2 0 0 0 4 0" fill="currentColor"/></svg>傍晚微醺</button>
+    </div>
+    <div class="col-span-2 xl:col-span-1 flex items-center gap-3 min-w-0">
+      <label class="knob flex-1"><span class="lab flex justify-between gap-2"><span>浮尘与热气</span><output id="dustv" for="dust"></output></span><input id="dust" type="range" min="0" max="1" step="0.02" value="0.55" style="--c:#e0a23c" aria-label="浮尘与热气"></label>
+      <button id="pet" class="beam"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3.500 10L4 3l4 2.600h4L16 3l.500 7c.8 9.500-13.800 9.500-13 0z"/><path d="M6.300 10.500q1 1 2 0M11.700 10.500q1 1 2 0M10 13v.6"/></svg>摸摸猫</button>
+    </div>
+    <div class="col-span-2 xl:col-span-1 flex gap-0.5 overflow-x-auto" role="group" aria-label="视角探索">
+      <button class="chip" data-view="table" aria-pressed="false">咖啡圆桌</button><button class="chip" data-view="cat" aria-pressed="false">窗边橘猫</button><button class="chip" data-view="leaf" aria-pressed="false">绿植角落</button><button class="chip" data-view="all" aria-pressed="true">花房全景</button>
+    </div>
+  </div>
+  <div class="tools flex flex-col xl:flex-row">
+    <button id="snd" class="ico" aria-pressed="true" aria-label="关闭声音"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    <button id="fold" class="ico" aria-expanded="true" aria-label="收起面板"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>
+  </div>
+</section>
+
+<div id="load" class="fixed inset-0 z-20 bg-paper grid place-items-center">
+  <div class="w-[min(320px,80vw)] text-center"><p class="brush text-[34px] m-0">咖啡正在滴</p><div class="mt-5 h-[6px] rounded bg-ink/15 overflow-hidden"><div id="bar" class="h-full w-0 bg-lake rounded transition-[width] duration-300"></div></div><p id="ltxt" class="mt-3 text-[15px]" role="status">猫还没醒，轻一点</p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
