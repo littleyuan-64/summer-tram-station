@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有十个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有十一个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有十个场景，从主页（�
 | 红叶露天温泉与木质旅馆 (Autumn Onsen & Maple Courtyard) | `autumn-onsen/` | `/autumn-onsen/` |
 | 向阳花房与猫的午后咖啡角 (Sunny Conservatory & Cat Cafe) | `sunny-conservatory/` | `/sunny-conservatory/` |
 | 深海暴风雨中的航母甲板 (Stormy Carrier Flight Deck) | `carrier-deck/` | `/carrier-deck/` |
+| 微缩轨道空间站与蓝星日出 (Orbital Space Station & Sunrise) | `orbital-station/` | `/orbital-station/` |
 
 ## 运行
 
@@ -38,12 +39,13 @@ npm run css:forest   # 森林树屋场景
 npm run css:onsen    # 红叶温泉场景
 npm run css:sunny    # 向阳花房场景
 npm run css:deck     # 航母甲板场景
+npm run css:orbit    # 轨道空间站场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：十个场景的截图
+- `shots/`：十一个场景的截图
 
 ## 夏日电车与向日葵车站
 
@@ -184,3 +186,16 @@ npm run css:deck     # 航母甲板场景
 - `js/audio.js`：合成风雨、雷声、发动机与弹射音效
 
 点击战机会升起挡焰板、点燃加力并弹射升空，随后升降机送上下一架；塔台、挡焰板、机库也有回应。快捷键：`F` 弹射起飞，`1` 到 `4` 切换视角。
+
+## 微缩轨道空间站与蓝星日出
+
+- `js/main.js`：渲染、三种轨道光影、飞船停靠流程、相机与面板
+- `js/core.js`：舱体与太阳翼材质、蒙皮贴图、着色器防 NaN 函数、几何批处理
+- `js/earth.js`：地表与云图生成、地球与大气菲涅尔辉光、太阳眩光、星空
+- `js/station.js`：舱段、桁架、穹顶观察窗、太阳翼、散热板、雷达、机械臂与航天员
+- `js/cargo.js`：货运飞船
+- `js/fx.js`：航行灯、反光微尘、姿控喷流
+- `js/post.js`：坏像素净化、Bloom、色调映射
+- `js/audio.js`：合成的舱内环境声、无线电与对接音效
+
+点击货运飞船会停靠或撤离；太阳翼、雷达、穹顶观察窗也可以点。快捷键：`F` 停靠或撤离，`1` 到 `4` 切换视角。
