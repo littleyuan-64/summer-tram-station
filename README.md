@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有十二个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有十三个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有十二个场景，从主页�
 | 深海暴风雨中的航母甲板 (Stormy Carrier Flight Deck) | `carrier-deck/` | `/carrier-deck/` |
 | 微缩轨道空间站与蓝星日出 (Orbital Space Station & Sunrise) | `orbital-station/` | `/orbital-station/` |
 | 玻璃穹顶深海观测站与珊瑚礁 (Deep Sea Research Dome) | `deep-sea-dome/` | `/deep-sea-dome/` |
+| 地下深井生态温室与环形电梯 (Subterranean Bio-Dome Silo) | `bio-silo/` | `/bio-silo/` |
 
 ## 运行
 
@@ -42,12 +43,13 @@ npm run css:sunny    # 向阳花房场景
 npm run css:deck     # 航母甲板场景
 npm run css:orbit    # 轨道空间站场景
 npm run css:dome     # 深海观测站场景
+npm run css:silo     # 地下深井场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：十二个场景的截图
+- `shots/`：十三个场景的截图，`shots/small/` 是主页用的小图
 
 ## 夏日电车与向日葵车站
 
@@ -226,3 +228,16 @@ npm run css:dome     # 深海观测站场景
 - `deep-sea-dome/js/post.js`、`audio.js`、`main.js`：后期与坏像素净化、合成音效、状态与交互
 
 操作：拖动旋转，滚轮缩放。点潜水器或按 `F` 开关探照灯，点水母、声呐、穹顶也有回应；`1`–`4` 切换镜头。
+
+## 地下深井生态温室与环形电梯
+
+- `bio-silo/js/core.js`：防 NaN 函数、井内解析光照（灯带、植物灯、局部灯）、混凝土/拉丝金属/警示条纹/岩土材质、扇形几何
+- `bio-silo/js/silo.js`：剖开的井壁与岩层、环形走廊、管道、灯带、井口舱盖与通风扇、各层设备
+- `bio-silo/js/farm.js`：六层水培塔、作物、巡检机械臂、循环水池
+- `bio-silo/js/lift.js`：玻璃轿厢、弧形滑门、对重、呼叫柱与运行逻辑
+- `bio-silo/js/fx.js`：井口体积光柱、下落尘埃、警示灯光晕
+- `bio-silo/js/post.js`、`audio.js`、`main.js`：后期与坏像素净化、合成音效、状态与交互
+
+点击面板上的 `B1` 到 `B5`、各层的黄色呼叫柱或轿厢都能调度电梯；没有呼叫时它会自己逐层往返。
+
+快捷键：`1` 到 `5` 呼叫到对应楼层，`A` `S` `D` `F` `G` 切换视角。
