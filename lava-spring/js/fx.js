@@ -1,0 +1,48 @@
+// 天空（云幕、火山辉光、星空、极光、雪山剪影）与粒子（火星、喷发、热雾、飘雪、灯晕）
+import * as THREE from 'three';
+import { U, shaderMat, ADD, rnd, rr, RS, POOL, bnd, land, pk, PI } from './core.js';
+
+export const F = { uT0: { value: new THREE.Color() }, uT1: { value: new THREE.Color() }, uT2: { value: new THREE.Color() }, uLow: { value: new THREE.Color() }, uMnt: { value: new THREE.Color() }, uCld: { value: new THREE.Color() }, uVol: { value: new THREE.Color() }, uAur: { value: 0 }, uStar: { value: 0 }, uAmb: { value: new THREE.Vector3(1, 1, 1) }, uSp: { value: 1 }, uSt: { value: 1 }, uSf: { value: 1 } };
+const attr = (g, n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)), pts = (g, m, o) => { const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = o; return p; };
+
+export function buildFx(scene, low, amb) {
+  F.uAmb = amb;
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(150, 40, 24), shaderMat({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...F, uN: U.uN, uR: U.uR, uHeat: U.uHeat }, vertexShader: `varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);}`, fragmentShader: `varying vec3 d;uniform vec3 uT0,uT1,uT2,uLow,uMnt,uCld,uVol;uniform float uAur,uStar,uR,uHeat;uniform sampler2D uN;
+vec4 tx(vec2 p){return textureLod(uN,p,0.);}
+float star(vec3 e,float s,float th){vec3 p=e*s,i=floor(p),f=fract(p)-.5;float h=h11(dot(i,vec3(1.,57.3,113.7)));if(h<th)return 0.;vec3 o=vec3(h11(h*91.7),h11(h*47.3),h11(h*13.9))-.5;return ss(.15,.0,length(f-o*.6))*(.25+.75*h11(h*733.1))*(.75+.25*sin(uR*(1.+3.*h11(h*9.1))+h*90.));}
+void main(){vec3 e=nz(d);float y=e.y+.33;float ax=abs(e.x)+abs(e.z)<1e-4?1.:e.x,A=atan(ax,-e.z)/6.2831853;
+ vec3 c=mix(uT2,uT1,ss(-.02,.28,y));c=mix(c,uT0,ss(.18,.95,y));
+ vec3 vd=nz(vec3(-.62,.02,-.78));float vg=max(dot(nz(vec3(e.x,e.y*.8,e.z)),vd),0.); // 火山上空被熔岩映红的烟云
+ vec2 q=e.xz/(abs(y)+.22);float n1=tx(q*.055+vec2(uR*.0016,0.)).r,n2=tx(q*.16-vec2(uR*.0024,0.)+n1*.1).r,cl=ss(.40,.78,n1*.62+n2*.38);float up=ss(.03,.20,y);
+ c=mix(c,uCld*(.55+.75*n2),cl*up*.78);c+=uVol*(pw(vg,7.)*(.30+1.1*cl)+pw(vg,28.)*.55)*ss(-.02,.12,y);
+ if(uStar>.001)c+=uStar*ss(.05,.16,y)*(1.-cl*.5)*(star(e,110.,.965)*1.3+star(e,210.,.95)*.7)*vec3(.85,.93,1.);
+ if(uAur>.001){vec3 au=vec3(0.);for(int i=0;i<2;i++){float f=float(i),b=.165+.11*f+.045*sin(A*6.2831853*2.+f*1.9+uR*.045)+.020*sin(A*6.2831853*5.-uR*.06+f*3.)+.014*sin(A*6.2831853*13.+uR*.11),dy=y-b;
+  float r1=tx(vec2(A*7.+f*.31+uR*.0012,.2+f*.27)).r,r2=tx(vec2(A*29.-uR*.003,.7+f*.13)).r,band=ss(.30,.66,tx(vec2(A*2.+uR*.0007,.45+f*.21)).r+.10);
+  float I=ss(-.022,.03,dy)*exp(-max(dy,0.)*(9.+2.*f))*(.25+.95*r1*(.45+.9*r2))*band;vec3 k=mix(vec3(.10,1.,.52),vec3(.08,.62,.85),ss(.01,.12,dy));k=mix(k,vec3(.50,.18,.85),ss(.09,.30,dy));au+=k*I*(1.-.22*f);}c+=au*uAur;}
+ for(int i=0;i<2;i++){float f=float(i),a=tx(vec2(A*(i==0?3.:5.)+f*.37,.31+f*.4)).g,b=tx(vec2(A*13.+f*.2,.12+f*.5)).g,g=tx(vec2(A*41.,.77)).g;float h=.012+(.150-.05*f)*pw(a,1.7)*(.55+.45*b)+.012*g-.018*f;float m=ss(h+.002,h-.002,y);float sn=ss(.35,.75,b*.55+g*.45)*ss(.0,h*.9+.001,y);vec3 mc=mix(uMnt*(.8+.9*sn),uT2,i==0?.55:.22);c=mix(c,mc,m);}
+ c=mix(c,uLow+uT2*.35*exp(min(y,0.)*7.),ss(.012,-.05,y));gl_FragColor=vec4(max(c,0.),1.);}` })); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+
+  // ---------- 火星：从熔岩河面不断升起 ----------
+  const n = low ? 700 : 1700, P = [], S = []; for (let i = 0; i < n; i++) { const r = RS[Math.floor(6 + rnd() * (rnd() < .12 ? 232 : 196))], a = rr(-1, 1); P.push(r.p.x + a * r.w * .8, r.p.y + .05, r.p.z + rr(-.25, .25)); S.push(rnd(), rnd(), (i + .5) / n, rnd()); }
+  const g = new THREE.BufferGeometry(); attr(g, 'position', P, 3); attr(g, 's', S, 4);
+  const sparks = pts(g, shaderMat({ ...ADD, uniforms: { uR: U.uR, uPx: U.uPx, uSp: F.uSp, uSu: U.uSu }, vertexShader: `attribute vec4 s;uniform float uR,uPx,uSp;uniform vec4 uSu;varying vec3 c;varying float o;void main(){float rt=.13+.16*s.y,t=uR*rt+s.x*7.,l=fract(t),k=floor(t);float near=uSu.w*exp(-dot(position-uSu.xyz,position-uSu.xyz)*.10);vec3 p=position;float H=2.2+4.6*h11(k*1.7+s.w*91.);p.y+=l*H*(.75+.25*l);float w=l*1.1;p.x+=(sin(l*9.+s.w*40.)*.20+sin(l*3.3+s.x*30.+uR*.3)*.5)*w+l*l*.7;p.z+=(cos(l*7.+s.y*50.)*.20+sin(l*2.7+s.w*20.)*.4)*w;
+ float on=step(s.z,clamp(uSp+near*.6,0.,1.)),f=ss(0.,.05,l)*ss(1.,.45,l)*(.55+.45*sin(uR*(14.+18.*s.w)+s.x*60.));c=mix(vec3(2.6,1.3,.28),vec3(1.9,.24,.03),ss(.05,.65,l))*f*on;vec4 v=modelViewMatrix*vec4(p,1.);float z=max(-v.z,.1),sz=(.030+.042*s.w*s.w)*uPx*projectionMatrix[1][1]/z*2.2;o=min(1.,sz*sz/4.);gl_PointSize=on*clamp(sz,2.,22.);gl_Position=on<.5?vec4(2.,2.,2.,1.):projectionMatrix*v;}`, fragmentShader: `varying vec3 c;varying float o;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c*o*(pw(max(1.-d,0.),2.)*.7+ss(.45,.1,d)),1.);}` }), 6); scene.add(sparks);
+
+  // ---------- 喷发：弹道抛射的熔岩滴，两组轮换 ----------
+  const bn = low ? 260 : 460, B = []; for (let i = 0; i < bn; i++) B.push(rnd(), rnd(), rnd(), rnd()); const bursts = [0, 1].map(() => { const bg = new THREE.BufferGeometry(); attr(bg, 'position', new Array(bn * 3).fill(0), 3); attr(bg, 's', B, 4); const u = { uO: { value: new THREE.Vector4(0, 0, 0, -1) }, uA: { value: 1 }, uPx: U.uPx }; const m = pts(bg, shaderMat({ ...ADD, uniforms: u, vertexShader: `attribute vec4 s;uniform vec4 uO;uniform float uA,uPx;varying vec3 c;void main(){float t=uO.w-s.w*.55;float a=s.x*6.2831853,sp=(.25+1.15*s.y)*uA,vy=(2.8+5.4*s.z*s.z)*uA;float T=max(t,0.);vec3 p=uO.xyz+vec3(cos(a)*sp*T,vy*T-2.9*T*T,sin(a)*sp*T);float on=t>0.&&p.y>uO.y-.25&&uO.w>=0.?1.:0.;float l=clamp(T/2.6,0.,1.);c=mix(vec3(1.7,.72,.12),vec3(1.2,.13,.012),ss(.05,.6,l))*on*ss(1.,.6,l);vec4 v=modelViewMatrix*vec4(p,1.);gl_PointSize=on*clamp((.05+.10*s.x*s.y)*uPx*projectionMatrix[1][1]/max(-v.z,.1)*2.,2.,34.);gl_Position=on<.5?vec4(2.,2.,2.,1.):projectionMatrix*v;}`, fragmentShader: `varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c*(pw(max(1.-d,0.),2.)*.6+ss(.55,.2,d)),1.);}` }), 7); m.visible = false; scene.add(m); return { m, u }; });
+
+  // ---------- 热雾：池面、岸边喷气孔、熔岩上方的薄烟 ----------
+  const sn = low ? 90 : 170, sp = [], ss2 = [], sk = []; for (let i = 0; i < sn; i++) { const k = i % 10; let x, z, y, T = 0, sc = 1; if (k < 7) { do { x = POOL.x + rr(-1, 1) * POOL.a; z = POOL.z + rr(-1, 1) * POOL.b; } while (pk(x, z) > .95); y = POOL.y; } else if (k < 8) { z = rr(-2.5, 6); x = bnd(z) + rr(.2, 1.0); y = land(x, z); sc = .7; T = .35; } else { const r = RS[Math.floor(20 + rnd() * 180)]; x = r.p.x + rr(-.4, .4); z = r.p.z; y = r.p.y + .5; T = 1; sc = .95; } sp.push(x, y, z); ss2.push(rnd(), rnd(), (i * .618) % 1, rnd()); sk.push(T, sc); }
+  const sg = new THREE.BufferGeometry(); attr(sg, 'position', sp, 3); attr(sg, 's', ss2, 4); attr(sg, 'k', sk, 2);
+  const steam = pts(sg, shaderMat({ transparent: true, depthWrite: false, uniforms: { uR: U.uR, uPx: U.uPx, uSt: F.uSt, uAmb: F.uAmb, uHeat: U.uHeat, uN: U.uN }, vertexShader: `attribute vec4 s;attribute vec2 k;uniform float uR,uPx,uSt,uHeat;varying float a,T,h;varying vec2 o;void main(){float t=uR*(.050+.045*s.y)+s.x*5.,l=fract(t);vec3 p=position;float H=(1.5+2.0*s.w)*k.y;p.y+=.12+l*H;p.x+=l*l*1.1+sin(uR*.21+s.w*30.)*.22*l;p.z+=sin(uR*.17+s.x*30.)*.25*l-l*.25;T=k.x;h=l;o=vec2(s.x*7.3,s.w*5.1);float on=step(s.z,uSt);
+ vec4 v=modelViewMatrix*vec4(p,1.);float z=max(-v.z,.1);a=on*ss(0.,.18,l)*ss(1.,.35,l)*(.40-.16*T)*ss(.5,3.5,z)*(.55+.45*uSt);float R=mix(.75,2.3,l)*k.y;gl_PointSize=on*clamp(R*uPx*projectionMatrix[1][1]/z,2.,420.);v.z+=.35;gl_Position=on<.5?vec4(2.,2.,2.,1.):projectionMatrix*v;}`, fragmentShader: `varying float a,T,h;varying vec2 o;uniform sampler2D uN;uniform vec3 uAmb;uniform float uR,uHeat;void main(){vec2 p=gl_PointCoord-.5;float d=length(p)*2.;float n=texture2D(uN,p*.42+o+vec2(0.,uR*.012)).r,m=texture2D(uN,p*.95+o.yx-vec2(uR*.01,0.)).r;float f=ss(1.,.0,d)*ss(.30,.72,n*.7+m*.3+.22*(1.-d));vec3 w=uAmb*vec3(.93,.99,1.)*(.90+.25*m);vec3 g=mix(uAmb*.42,vec3(1.,.30,.08)*uHeat,.55*(1.-h)+.1);gl_FragColor=vec4(mix(w,g,T),clamp(f*a,0.,1.));}` }), 5); scene.add(steam);
+
+  // ---------- 飘雪 ----------
+  const fn = low ? 260 : 620, fp = [], fs = []; for (let i = 0; i < fn; i++) { fp.push(rr(-4, 12.5), rr(0, 9), rr(-9, 9)); fs.push(rnd(), rnd()); } const fg = new THREE.BufferGeometry(); attr(fg, 'position', fp, 3); attr(fg, 's', fs, 2);
+  const flakes = pts(fg, shaderMat({ ...ADD, uniforms: { uR: U.uR, uPx: U.uPx, uSf: F.uSf, uAmb: F.uAmb }, vertexShader: `attribute vec2 s;uniform float uR,uPx,uSf;varying float a;void main(){vec3 p=position;p.y=mod(p.y-uR*(.32+.35*s.x),9.);p.x+=sin(uR*.5+s.y*40.)*.35;p.z+=cos(uR*.4+s.x*40.)*.35;vec4 v=modelViewMatrix*vec4(p,1.);float z=max(-v.z,.1),sz=(.022+.022*s.y)*uPx*projectionMatrix[1][1]/z*2.;a=uSf*min(1.,sz*sz/4.)*ss(0.,.8,p.y)*ss(9.,7.5,p.y)*ss(-4.5,-1.,p.x)*ss(.3,1.5,z);gl_PointSize=clamp(sz,1.6,10.);gl_Position=projectionMatrix*v;}`, fragmentShader: `varying float a;uniform vec3 uAmb;void main(){gl_FragColor=vec4(uAmb*a*.8*ss(.5,.1,length(gl_PointCoord-.5)),1.);}` }), 6); scene.add(flakes);
+  return { sky, sparks, bursts, steam, flakes };
+}
+/** 灯火的柔光晕 */
+export function halo(v, size, c) {
+  const g = new THREE.BufferGeometry(); attr(g, 'position', v.toArray(), 3); return pts(g, shaderMat({ ...ADD, uniforms: { uPx: U.uPx, uC: c }, vertexShader: `uniform float uPx;void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(${size.toFixed(2)}*uPx*projectionMatrix[1][1]/max(-v.z,.1),1.,420.);v.z+=.12;gl_Position=projectionMatrix*v;}`, fragmentShader: `uniform vec3 uC;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(uC*(pw(max(1.-d,0.),3.)*.55+pw(max(1.-d,0.),14.)),1.);}` }), 7);
+}

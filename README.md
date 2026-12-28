@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有十四个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有十五个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -18,6 +18,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有十四个场景，从主页�
 | 玻璃穹顶深海观测站与珊瑚礁 (Deep Sea Research Dome) | `deep-sea-dome/` | `/deep-sea-dome/` |
 | 地下深井生态温室与环形电梯 (Subterranean Bio-Dome Silo) | `bio-silo/` | `/bio-silo/` |
 | 荒漠午夜霓虹加油站与星空 (Retro Desert Gas Station & Milky Way) | `desert-gas/` | `/desert-gas/` |
+| 火山熔岩裂谷与冰川温泉交界 (Volcanic Rift & Glacial Spring) | `lava-spring/` | `/lava-spring/` |
 
 ## 运行
 
@@ -46,12 +47,13 @@ npm run css:orbit    # 轨道空间站场景
 npm run css:dome     # 深海观测站场景
 npm run css:silo     # 地下深井场景
 npm run css:gas      # 荒漠加油站场景
+npm run css:rift     # 熔岩裂谷与冰川温泉场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：十四个场景的截图，`shots/small/` 是主页用的小图
+- `shots/`：十五个场景的截图，`shots/small/` 是主页用的小图
 
 ## 夏日电车与向日葵车站
 
@@ -256,3 +258,15 @@ npm run css:gas      # 荒漠加油站场景
 点皮卡开关前大灯与尾灯，点加油机会跳表，点招牌、电话亭和夜空也有回应。「霓虹闪烁」调到最左为常亮。
 
 快捷键：`1` 到 `3` 切换落日、午夜、拂晓，`A` `S` `D` `F` `G` 切换视角，`L` 开关车灯。
+
+## 火山熔岩裂谷与冰川温泉交界
+
+- `lava-spring/js/core.js`：防 NaN 函数、地形与河道函数、冷暖双光源、玄武岩/冰雪/蓝冰/木板材质
+- `lava-spring/js/island.js`：六棱玄武岩柱、熔岩河与岩浆瀑布、冰川与冰塔、温泉池、融水
+- `lava-spring/js/pier.js`：木栈桥、观景台、发光路标
+- `lava-spring/js/fx.js`：云幕、极光与雪山剪影、火星、喷发、热雾、飘雪
+- `lava-spring/js/post.js`、`audio.js`、`main.js`：后期与坏像素净化、合成音效、状态与交互
+
+点岩浆会涌动并喷出火星，点温泉有涟漪，点路标小灯可以开关。
+
+快捷键：`1` 到 `3` 切换静谧休眠、活跃喷涌、极地夜幕，`A` `S` `D` `F` 切换视角，`E` 触发岩浆涌动。

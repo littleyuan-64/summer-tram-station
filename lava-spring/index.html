@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="h-full">
+<head>
+<meta charset="utf-8">
+<title>火山熔岩裂谷与冰川温泉交界</title>
+<meta name="claude:search" content="火山熔岩裂谷与冰川温泉交界：可以自由旋转缩放的 3D 微缩浮岛。一侧是黑色六棱玄武岩柱和缓缓流淌的熔岩河，另一侧是冰川与冒着热雾的蓝色温泉，木栈桥架在冰火交界处。可切换静谧休眠、活跃喷涌与极地夜幕，点击岩浆触发喷发。An interactive 3D volcanic rift and glacial hot spring diorama with flowing lava, basalt columns and aurora, made with Three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&family=Noto+Sans+SC:wght@500;700&display=swap">
+<link rel="stylesheet" href="css/tailwind.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","gsap":"https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js"}}</script>
+</head>
+<body class="h-full m-0 overflow-hidden bg-sky text-ink font-sans font-medium">
+<canvas id="gl" class="fixed inset-0 w-full h-full block touch-none cursor-grab active:cursor-grabbing" aria-label="火山裂谷与冰川温泉的 3D 场景，拖动旋转，滚轮缩放，点击岩浆触发涌动"></canvas>
+
+<header class="fixed left-4 top-4 sm:left-8 sm:top-6 pointer-events-none">
+  <h1 class="text-[40px] sm:text-[56px] leading-[1.16] m-0">熔岩裂谷<br>冰川温泉</h1>
+  <p class="sub mt-1.5 text-[15px] sm:text-base">Volcanic Rift &amp; Glacial Spring</p>
+  <nav class="mt-3 xl:mt-0 xl:fixed xl:right-8 xl:top-6 flex flex-wrap gap-2" aria-label="主页与其他场景">
+    <a href="../" class="pointer-events-auto inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-lake focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake"><svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.200L1.800 9.400l1.300 1.500 1-.9V17h4.400v-4.500h3V17h4.400v-7l1 .9 1.300-1.500z"/></svg>回主页</a>
+    <button type="button" popovertarget="scenes" class="pointer-events-auto inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-[15px] no-underline transition-colors text-ink bg-paper/90 hover:bg-lake focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-lake">其他场景<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l6 6 6-6"/></svg></button>
+    <div popover id="scenes" aria-label="其他场景" class="pointer-events-auto m-auto p-4 border-0 rounded-2xl bg-paper text-ink w-[min(520px,calc(100vw-32px))] shadow-[0_18px_60px_rgba(0,0,0,.35)] backdrop:bg-black/40">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-1">
+        <a href="../tram-station/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">夏日车站</a>
+        <a href="../shrine-festival/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">夏夜神社</a>
+        <a href="../corner-shop/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">雨后杂货铺</a>
+        <a href="../winter-coast/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">冬日海岸</a>
+        <a href="../sakura-slope/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">樱花坡道</a>
+        <a href="../cliff-bakery/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">悬崖面包房</a>
+        <a href="../forest-treehouse/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">森林树屋</a>
+        <a href="../autumn-onsen/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">红叶温泉</a>
+        <a href="../sunny-conservatory/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">向阳花房</a>
+        <a href="../carrier-deck/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">风暴航母</a>
+        <a href="../deep-sea-dome/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">深海观测站</a>
+        <a href="../orbital-station/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">轨道空间站</a>
+        <a href="../bio-silo/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">深井温室</a>
+        <a href="../desert-gas/" class="flex items-center justify-center min-h-[52px] px-2 rounded-xl text-[17px] font-bold text-ink no-underline hover:bg-ink/10 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-lake">荒漠加油站</a>
+      </div>
+    </div>
+  </nav>
+</header>
+<p id="hint" class="m-0 px-3 py-1 rounded-lg bg-paper/75 text-ink fixed right-8 top-8 xl:top-[82px] text-[14px] pointer-events-none transition-opacity duration-700 hidden md:block">拖动旋转，滚轮缩放，点岩浆让它喷发</p>
+<p id="say" role="status" class="brush sub fixed inset-x-4 bottom-[270px] xl:bottom-[150px] text-center text-[26px] pointer-events-none opacity-0"></p>
+
+<section id="panel" aria-label="场景控制" class="fixed left-1/2 -translate-x-1/2 bottom-3 sm:bottom-5 w-[calc(100%-24px)] max-w-[1320px] rounded-2xl bg-paper/95 shadow-[0_10px_36px_rgba(0,0,0,.4)] flex items-end xl:items-center gap-2 px-3 py-2 sm:px-4">
+  <div class="body grid flex-1 min-w-0 grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[336px_minmax(160px,1fr)_auto_auto] gap-x-4 gap-y-1 items-center">
+    <div class="col-span-2 xl:col-span-1 flex gap-1" role="group" aria-label="地质活跃度">
+      <button class="seg" data-mode="calm" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 16.500L8 6h4l5.500 10.500zM8 6c1 1.500 3 1.500 4 0"/></svg>静谧休眠</button>
+      <button class="seg" data-mode="active" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 17L7.500 9h5l5 8zM10 6V2M6.500 6.500L5 4M13.500 6.500L15 4"/></svg>活跃喷涌</button>
+      <button class="seg" data-mode="night" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4c0 6 2 5 2 11M8 3c0 6 2 6 2 12M13 4c0 6 2 5 2 11M2 17.500h16"/></svg>极地夜幕</button>
+    </div>
+    <label class="knob"><span class="lab flex justify-between gap-2"><span>水汽与火星</span><output id="dnv" for="dn"></output></span><input id="dn" type="range" min="0" max="100" step="5" value="60" style="--c:#ff7a3c" aria-label="水汽与火星的粒子密度"></label>
+    <button id="surge" class="surge" title="也可以直接点击裂谷里的岩浆"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.500c1 3 4.500 4.800 4.500 9a4.500 4.500 0 0 1-9 0c0-2 1-3 1.800-4 .4 1.300 1 1.900 1.700 2.100C8.500 7 8.800 4.500 10 2.500z"/></svg>岩浆涌动</button>
+    <div class="col-span-2 xl:col-span-1 flex overflow-x-auto" role="group" aria-label="视角探索">
+      <button class="chip" data-view="all" aria-pressed="true">冰火全景</button><button class="chip" data-view="rift" aria-pressed="false">熔岩裂谷</button><button class="chip" data-view="spring" aria-pressed="false">冰蓝温泉</button><button class="chip" data-view="pier" aria-pressed="false">观景木桥</button>
+    </div>
+  </div>
+  <div class="tools flex flex-col xl:flex-row">
+    <button id="snd" class="ico" aria-pressed="true" aria-label="关闭声音"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z" fill="currentColor"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    <button id="fold" class="ico" aria-expanded="true" aria-label="收起面板"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></button>
+  </div>
+</section>
+
+<div id="load" class="fixed inset-0 z-20 bg-paper grid place-items-center">
+  <div class="w-[min(320px,80vw)] text-center"><p class="brush text-[34px] m-0">正在穿过冰原</p><div class="mt-5 h-[6px] rounded bg-ink/20 overflow-hidden"><div id="bar" class="h-full w-0 bg-lake rounded transition-[width] duration-300"></div></div><p id="ltxt" class="mt-3 text-[15px]" role="status">远处有红光</p></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
