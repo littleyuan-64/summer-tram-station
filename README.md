@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有十三个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有十四个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有十三个场景，从主页�
 | 微缩轨道空间站与蓝星日出 (Orbital Space Station & Sunrise) | `orbital-station/` | `/orbital-station/` |
 | 玻璃穹顶深海观测站与珊瑚礁 (Deep Sea Research Dome) | `deep-sea-dome/` | `/deep-sea-dome/` |
 | 地下深井生态温室与环形电梯 (Subterranean Bio-Dome Silo) | `bio-silo/` | `/bio-silo/` |
+| 荒漠午夜霓虹加油站与星空 (Retro Desert Gas Station & Milky Way) | `desert-gas/` | `/desert-gas/` |
 
 ## 运行
 
@@ -44,12 +45,13 @@ npm run css:deck     # 航母甲板场景
 npm run css:orbit    # 轨道空间站场景
 npm run css:dome     # 深海观测站场景
 npm run css:silo     # 地下深井场景
+npm run css:gas      # 荒漠加油站场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：十三个场景的截图，`shots/small/` 是主页用的小图
+- `shots/`：十四个场景的截图，`shots/small/` 是主页用的小图
 
 ## 夏日电车与向日葵车站
 
@@ -241,3 +243,16 @@ npm run css:silo     # 地下深井场景
 点击面板上的 `B1` 到 `B5`、各层的黄色呼叫柱或轿厢都能调度电梯；没有呼叫时它会自己逐层往返。
 
 快捷键：`1` 到 `5` 呼叫到对应楼层，`A` `S` `D` `F` `G` 切换视角。
+
+## 荒漠午夜霓虹加油站与星空
+
+- `desert-gas/js/core.js`：防 NaN 函数、局部灯与车头灯光照、霓虹在漆面和沥青上的解析反射、沙地/岩石/沥青/油漆/木板材质
+- `desert-gas/js/land.js`：浮岛、公路、仙人掌、油桶、电线杆、风力水车、摇曳路牌、风滚草
+- `desert-gas/js/station.js`：遮阳棚、加油机、便利小木屋、屋顶霓虹招牌、电话亭
+- `desert-gas/js/truck.js`：1970 年代方形皮卡、车灯与体积光锥
+- `desert-gas/js/sky.js`：渐变天空、银河、星星粒子、流星、远山剪影、飞蛾、浮尘
+- `desert-gas/js/post.js`、`audio.js`、`main.js`：后期与坏像素净化、合成音效、状态与交互
+
+点皮卡开关前大灯与尾灯，点加油机会跳表，点招牌、电话亭和夜空也有回应。「霓虹闪烁」调到最左为常亮。
+
+快捷键：`1` 到 `3` 切换落日、午夜、拂晓，`A` `S` `D` `F` `G` 切换视角，`L` 开关车灯。
