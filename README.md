@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有十七个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有十八个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -21,6 +21,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有十七个场景，从主页�
 | 火山熔岩裂谷与冰川温泉交界 (Volcanic Rift & Glacial Spring) | `lava-spring/` | `/lava-spring/` |
 | 被森林吞没的巨型废弃机甲 (Overgrown Mech Relic) | `mech-relic/` | `/mech-relic/` |
 | 漂浮在星云里的炼金术士书房与星象仪 (Floating Alchemist Observatory) | `alchemist-observatory/` | `/alchemist-observatory/` |
+| 微缩体素海岛沙盘 (Voxel Island Diorama) | `voxel-island/` | `/voxel-island/` |
 
 ## 运行
 
@@ -52,12 +53,13 @@ npm run css:gas      # 荒漠加油站场景
 npm run css:rift     # 熔岩裂谷与冰川温泉场景
 npm run css:mech     # 丛林机甲场景
 npm run css:alch     # 炼金术士书房场景
+npm run css:voxel    # 体素海岛沙盘
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：十七个场景的截图，`shots/small/` 是主页用的小图
+- `shots/`：十八个场景的截图，`shots/small/` 是主页用的小图
 
 ## 夏日电车与向日葵车站
 
@@ -300,3 +302,15 @@ npm run css:alch     # 炼金术士书房场景
 点中央星象仪，圆环加速并迸发星光。魔法书、药水架、望远镜和猫头鹰也可以点。
 
 快捷键：`1` 到 `3` 切换星云、极光、黎明，`A` `S` `D` `F` 切换视角，`E` 迸发星光。
+
+## 微缩体素海岛沙盘
+
+- `voxel-island/js/world.js`：32×32×42 的体素数据，随机生成地形、木屋、灯塔、小路、码头与树；灯光扩散、射线拾取、放置与移除
+- `voxel-island/js/voxmat.js`：防 NaN 函数，体素、海面与阴影材质，方块间的环境光遮蔽
+- `voxel-island/js/render.js`：把露在外面的方块交给一个 `InstancedMesh`，海面与花草、浪花、花瓣、萤火虫各一个
+- `voxel-island/js/props.js`：小船、云朵、炊烟、海鸥、灯塔光束、碎屑、摄影棚背景与编辑光标
+- `voxel-island/js/post.js`、`audio.js`、`main.js`：后期与坏像素净化、合成音效、状态与交互
+
+底部可以切换「浏览 / 放置体素 / 移除体素」。放置时可选草地、沙子、木头、石砖、水面、树叶、灯块。在海边挖到海平面以下，海水会流进来；夜里灯块会照亮周围。「重置」恢复这座岛原来的样子，「随机生成」换一座新的，两者都能撤销。
+
+快捷键：`1` 到 `3` 切换正午、黄昏、星夜，`V` `B` `X` 切换浏览、放置、移除，`Z` 撤销，`R` 随机生成，`A` `S` `D` 切换视角。
