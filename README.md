@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有十六个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有十七个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -20,6 +20,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有十六个场景，从主页�
 | 荒漠午夜霓虹加油站与星空 (Retro Desert Gas Station & Milky Way) | `desert-gas/` | `/desert-gas/` |
 | 火山熔岩裂谷与冰川温泉交界 (Volcanic Rift & Glacial Spring) | `lava-spring/` | `/lava-spring/` |
 | 被森林吞没的巨型废弃机甲 (Overgrown Mech Relic) | `mech-relic/` | `/mech-relic/` |
+| 漂浮在星云里的炼金术士书房与星象仪 (Floating Alchemist Observatory) | `alchemist-observatory/` | `/alchemist-observatory/` |
 
 ## 运行
 
@@ -50,12 +51,13 @@ npm run css:silo     # 地下深井场景
 npm run css:gas      # 荒漠加油站场景
 npm run css:rift     # 熔岩裂谷与冰川温泉场景
 npm run css:mech     # 丛林机甲场景
+npm run css:alch     # 炼金术士书房场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：十六个场景的截图，`shots/small/` 是主页用的小图
+- `shots/`：十七个场景的截图，`shots/small/` 是主页用的小图
 
 ## 夏日电车与向日葵车站
 
@@ -285,3 +287,16 @@ npm run css:mech     # 丛林机甲场景
 点机甲的头部会唤醒独眼：抬头、扫描、再次休眠，约 9 秒。点水洼有涟漪。
 
 快捷键：`1` 到 `3` 切换晨曦、午后、暮色，`A` `S` `D` `F` 切换视角，`E` 唤醒独眼。
+
+## 漂浮在星云里的炼金术士书房与星象仪
+
+- `alchemist-observatory/js/core.js`：防 NaN 函数、石/黄铜/木/布/纸/水晶材质、水晶光与圆环投影的计算
+- `alchemist-observatory/js/dais.js`：星轨圆台、残柱与拱、断阶、岛底岩锥与紫晶、漂浮碎岩
+- `alchemist-observatory/js/armillary.js`：黄铜星象仪的底座、固定环、四重反向转环与水晶星球
+- `alchemist-observatory/js/study.js`：书架与书、药水瓶、工作台、望远镜、羊皮卷轴、悬浮魔法书、烛火、猫头鹰
+- `alchemist-observatory/js/fx.js`：星云/极光/黎明天幕、星尘带、星光迸发、符文与法阵、流星
+- `alchemist-observatory/js/post.js`、`audio.js`、`main.js`：后期与坏像素净化、合成音效、状态与交互
+
+点中央星象仪，圆环加速并迸发星光。魔法书、药水架、望远镜和猫头鹰也可以点。
+
+快捷键：`1` 到 `3` 切换星云、极光、黎明，`A` `S` `D` `F` 切换视角，`E` 迸发星光。
