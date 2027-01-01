@@ -1,6 +1,6 @@
 # 口袋里的小岛：日漫风 3D 微缩场景
 
-Three.js + GSAP + Tailwind CSS 制作，本仓库有十五个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
+Three.js + GSAP + Tailwind CSS 制作，本仓库有十六个场景，从主页（根目录）点图片进入，场景里的按钮可以回主页或互相跳转：
 
 | 场景 | 位置 | 本地地址 |
 | --- | --- | --- |
@@ -19,6 +19,7 @@ Three.js + GSAP + Tailwind CSS 制作，本仓库有十五个场景，从主页�
 | 地下深井生态温室与环形电梯 (Subterranean Bio-Dome Silo) | `bio-silo/` | `/bio-silo/` |
 | 荒漠午夜霓虹加油站与星空 (Retro Desert Gas Station & Milky Way) | `desert-gas/` | `/desert-gas/` |
 | 火山熔岩裂谷与冰川温泉交界 (Volcanic Rift & Glacial Spring) | `lava-spring/` | `/lava-spring/` |
+| 被森林吞没的巨型废弃机甲 (Overgrown Mech Relic) | `mech-relic/` | `/mech-relic/` |
 
 ## 运行
 
@@ -48,12 +49,13 @@ npm run css:dome     # 深海观测站场景
 npm run css:silo     # 地下深井场景
 npm run css:gas      # 荒漠加油站场景
 npm run css:rift     # 熔岩裂谷与冰川温泉场景
+npm run css:mech     # 丛林机甲场景
 ```
 
 ## 主页
 
 - `index.html`、`css/`：主页
-- `shots/`：十五个场景的截图，`shots/small/` 是主页用的小图
+- `shots/`：十六个场景的截图，`shots/small/` 是主页用的小图
 
 ## 夏日电车与向日葵车站
 
@@ -270,3 +272,16 @@ npm run css:rift     # 熔岩裂谷与冰川温泉场景
 点岩浆会涌动并喷出火星，点温泉有涟漪，点路标小灯可以开关。
 
 快捷键：`1` 到 `3` 切换静谧休眠、活跃喷涌、极地夜幕，`A` `S` `D` `F` 切换视角，`E` 触发岩浆涌动。
+
+## 被森林吞没的巨型废弃机甲
+
+- `mech-relic/js/core.js`：防 NaN 函数、地形函数、锈蚀装甲/关节/苔藓/树皮/叶片材质、扫描光落在物体上的计算
+- `mech-relic/js/leaves.js`：叶片图集与合批面片（树冠、常春藤、蕨、草、野花）、只投影的遮光叶网
+- `mech-relic/js/mech.js`：机甲装甲板、关节、线缆、头部，沿表面生长的藤蔓与苔草
+- `mech-relic/js/grove.js`：浮岛、古树、反射水洼、碎石、警示牌、夜光菇
+- `mech-relic/js/fx.js`：林影天空、丁达尔光束、花粉与孢子、绕肩光点、薄雾、落叶、独眼光晕与扫描光
+- `mech-relic/js/post.js`、`audio.js`、`main.js`：后期与坏像素净化、合成音效、状态与交互
+
+点机甲的头部会唤醒独眼：抬头、扫描、再次休眠，约 9 秒。点水洼有涟漪。
+
+快捷键：`1` 到 `3` 切换晨曦、午后、暮色，`A` `S` `D` `F` 切换视角，`E` 唤醒独眼。
